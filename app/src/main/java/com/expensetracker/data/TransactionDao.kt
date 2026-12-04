@@ -32,6 +32,14 @@ interface TransactionDao {
     @Query("DELETE FROM transactions WHERE id = :id")
     suspend fun delete(id: Long)
 
+    /**
+     * The category this merchant was last given, if it was ever anything other than Other.
+     * Lets a merchant the user has sorted before keep that category without a rule. Case is
+     * ignored. No schema change.
+     */
+    @Query("SELECT category FROM transactions WHERE merchantOrContact = :merchant COLLATE NOCASE AND category IS NOT NULL AND category != 'OTHER' ORDER BY timestampMillis DESC LIMIT 1")
+    suspend fun latestCategoryFor(merchant: String): String?
+
     /** Sets one category on many rows at once (merchant category rules). No schema change. */
     @Query("UPDATE transactions SET category = :category WHERE id IN (:ids)")
     suspend fun updateCategoryForIds(ids: List<Long>, category: String)
