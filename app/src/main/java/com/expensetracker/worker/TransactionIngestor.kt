@@ -70,6 +70,28 @@ object TransactionIngestor {
      * swallowing any failure other than cancellation. `inline`, so the suspend
      * calls inside the block still run in the caller's coroutine.
      */
+    /**
+     * Only for a payment that would otherwise be "Other": if the same merchant (ignoring case)
+     * was ever given a real category, use that. A category already chosen by a rule, a keyword
+     * or the person check is left alone, so an old wrong guess is never copied forward.
+     * Never throws: a failure here must not lose the transaction.
+     */
+    private suspend fun withRememberedCategory(
+        dao: com.autoexpensetracker.data.TransactionDao,
+        t: com.autoexpensetracker.data.Transaction
+    ): com.autoexpensetracker.data.Transaction {
+        val current = t.category
+        if (current != null && current != "OTHER") return t
+        val merchant = t.merchantOrContact?.trim()
+        if (merchant.isNullOrEmpty()) return t
+        return try {
+            val remembered = dao.latestCategoryFor(merchant)
+            if (remembered != null) t.copy(category = remembered) else t
+        } catch (e: Exception) {
+            t
+        }
+    }
+
     private inline fun runExtra(label: String, block: () -> Unit) {
         try {
             block()
@@ -85,10 +107,11 @@ object TransactionIngestor {
         val appContext = context.applicationContext
         val parsed = TransactionParser(appContext).parse(sender, text, timestampMillis)
             ?: return // not a transaction, discard silently
-        // A merchant the user has made a category rule for keeps that category.
-        val transaction = CategoryRuleStore.applyTo(appContext, parsed)
-
         val dao = AppDatabase.getInstance(appContext).transactionDao()
+        // A merchant the user has made a category rule for keeps that category; otherwise a
+        // merchant that was sorted before (and would still come out as Other) keeps the
+        // category it was last given.
+        val transaction = withRememberedCategory(dao, CategoryRuleStore.applyTo(appContext, parsed))
 
         // Exact-hash dedup and cross-source duplicate detection happen
         // atomically inside one Room @Transaction (see
