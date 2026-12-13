@@ -37,6 +37,23 @@ class HomeCardsTest {
     }
 
     @Test
+    fun hidingAndShowingByKind() {
+        var s = HomeCardSettings()
+        for (k in HomeCardKind.values()) check("${k.name} starts visible", !s.isHidden(k))
+        s = s.withHidden(HomeCardKind.PACE, true)
+        check("pace hidden", s.isHidden(HomeCardKind.PACE))
+        check("others untouched", !s.isHidden(HomeCardKind.SALARY) && !s.isHidden(HomeCardKind.OTHER))
+        s = s.withHidden(HomeCardKind.SALARY, true).withHidden(HomeCardKind.OTHER, true)
+        check("all hidden", HomeCardKind.values().all { s.isHidden(it) })
+        s = s.withHidden(HomeCardKind.PACE, false)
+        check("brought back", !s.isHidden(HomeCardKind.PACE) && s.isHidden(HomeCardKind.SALARY))
+        val withSalary = HomeCardSettings(salaryOverride = SalaryOverride(100.0, 5L)).withHidden(HomeCardKind.SALARY, true)
+        check("hiding keeps the custom salary", withSalary.salaryOverride == SalaryOverride(100.0, 5L))
+        check("each kind has a label", HomeCardKind.values().all { it.label.isNotBlank() })
+        checks.assertAll()
+    }
+
+    @Test
     fun resolvingTheSalaryCard() {
         val now = 1_800_000_000_000L
         val detected = SinceLastSalary(40000.0, now - 10 * DAY, 3, 12000.0, 10)
