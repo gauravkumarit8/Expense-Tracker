@@ -45,12 +45,14 @@ import com.autoexpensetracker.listener.OemSettings
 import com.autoexpensetracker.util.RelativeTime
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
+import com.autoexpensetracker.backup.BackupCrypto
 import com.autoexpensetracker.backup.BackupPayload
 import com.autoexpensetracker.backup.BackupSerializer
 import com.autoexpensetracker.data.AppDatabase
@@ -110,8 +112,11 @@ import java.util.*
 // ---------- BACKUP & RESTORE ----------
 
 @Composable
-internal fun BackupRestoreDialog(onDismiss: () -> Unit, onExport: () -> Unit, onImport: () -> Unit) {
+internal fun BackupRestoreDialog(onDismiss: () -> Unit, onExport: (password: String?) -> Unit, onImport: () -> Unit) {
     var confirmingImport by remember { mutableStateOf(false) }
+    var password by remember { mutableStateOf("") }
+    var repeat by remember { mutableStateOf("") }
+    val problem = BackupCrypto.passwordProblem(password, repeat)
 
     if (confirmingImport) {
         AlertDialog(
@@ -132,7 +137,7 @@ internal fun BackupRestoreDialog(onDismiss: () -> Unit, onExport: () -> Unit, on
         onDismissRequest = onDismiss,
         title = { Text("Backup & Restore") },
         text = {
-            Column {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
                     "Export saves all your data to a file you choose (Drive, local storage, etc). Restore replaces everything with a previously exported file.",
                     style = MaterialTheme.typography.bodyMedium
@@ -143,15 +148,22 @@ internal fun BackupRestoreDialog(onDismiss: () -> Unit, onExport: () -> Unit, on
                         Icon(Icons.Filled.Warning, contentDescription = null, tint = SemanticOrange, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            "The backup file is NOT encrypted. Save it somewhere private, not a publicly shared folder.",
+                            "Without a password, anyone who gets the file can read it. A forgotten password cannot be recovered.",
                             style = MaterialTheme.typography.bodySmall, color = SemanticBrown
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(12.dp))
+                PasswordField(password, "Password (optional)") { password = it }
+                Spacer(modifier = Modifier.height(8.dp))
+                PasswordField(repeat, "Repeat password") { repeat = it }
+                if (password.isNotEmpty() && problem != null) {
+                    Text(problem, style = MaterialTheme.typography.bodySmall, color = SemanticRed)
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = onExport) {
+            TextButton(onClick = { onExport(password.takeIf { it.isNotEmpty() }) }, enabled = problem == null) {
                 Icon(Icons.Filled.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))
                 Text("Export")
@@ -167,6 +179,41 @@ internal fun BackupRestoreDialog(onDismiss: () -> Unit, onExport: () -> Unit, on
                 TextButton(onClick = onDismiss) { Text("Close") }
             }
         }
+    )
+}
+
+@Composable
+private fun PasswordField(value: String, label: String, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+/** Asked when the chosen backup file is password protected. */
+@Composable
+internal fun RestorePasswordDialog(error: String?, busy: Boolean, onDismiss: () -> Unit, onRestore: (String) -> Unit) {
+    var password by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Backup password") },
+        text = {
+            Column {
+                PasswordField(password, "Password") { password = it }
+                if (error != null) Text(error, style = MaterialTheme.typography.bodySmall, color = SemanticRed)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onRestore(password) }, enabled = !busy && password.isNotEmpty()) {
+                Text(if (busy) "Opening…" else "Restore")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
 
