@@ -63,6 +63,18 @@ object ChartMath {
         return best
     }
 
+    /**
+     * The value that fills the daily chart's height. Normally the largest day; when one day is
+     * more than three times the next one (rent, a big purchase) the scale follows the rest, so
+     * they stay readable and that one bar is drawn cut short.
+     */
+    fun chartScaleMax(values: DoubleArray): Double {
+        val sorted = values.filter { it > 0.0 }.sortedDescending()
+        if (sorted.isEmpty()) return 0.0
+        if (sorted.size < 3 || sorted[0] <= sorted[1] * 3.0) return sorted[0]
+        return sorted[1] * 1.5
+    }
+
     /** value / max as a 0..1 fraction, never below [minVisible] for a non-zero value so a small bar is still visible. */
     fun barFraction(value: Double, max: Double, minVisible: Float = 0.02f): Float {
         if (max <= 0.0 || value <= 0.0) return 0f

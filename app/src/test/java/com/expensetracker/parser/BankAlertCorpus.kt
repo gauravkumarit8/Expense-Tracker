@@ -69,6 +69,10 @@ object BankAlertCorpus {
         Case("EMI reminder (reject)", "HDFCBK", "EMI of Rs 5,000.00 will be debited from your A/c XX1234 on 05-Nov-26. Please maintain sufficient balance. -HDFC Bank", null),
         Case("Card blocked (reject)", "ICICIB", "Dear Customer, your ICICI Bank Debit Card XX1234 has been blocked as requested. Call 18002662 for help.", null),
         Case("Minimum balance (reject)", "SBIINB", "Dear Customer, your A/c XX1234 requires a minimum balance of Rs 1000 to avoid charges -SBI", null),
+        Case("HDFC card bill receipt (reject)", "HDFCBK", "DEAR HDFCBANK CARDMEMBER, PAYMENT OF Rs 5000.00 RECEIVED TOWARDS YOUR CREDIT CARD ENDING WITH 1234 ON 05-12-2026.", null),
+        Case("ICICI card bill receipt (reject)", "ICICIB", "Payment of INR 5,000.00 has been credited to your ICICI Bank Credit Card XX1234 on 05-DEC-26.", null),
+        Case("SBI card bill receipt (reject)", "SBICRD", "We have received payment of Rs.5,000.00 via UPI and the same has been credited to your SBI Card ending 1234.", null),
+        Case("Axis card bill receipt (reject)", "AXISBK", "Payment of INR 5000 has been received towards your Axis Bank Credit Card XX1234 on 05-12-26.", null),
         Case("Credit card limit notice (reject)", "AXISBK", "Your Axis Bank Credit Card XX1234 available limit is INR 90,000. Total due INR 1,200 by 05-Nov-26", null),
         // ---- formats confirmed on real devices earlier (regression guard)
         Case("SBI-style 'debited by' without Rs", "SBIUPI", "Dear UPI user A/C X8100 debited by 75.00 on date 20Sep26 trf to TEA STALL Refno 123456789012 If not u? call 1800111109", S, 75.0, "TEA STALL"),

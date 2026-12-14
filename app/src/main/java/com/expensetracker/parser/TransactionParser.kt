@@ -80,6 +80,11 @@ class TransactionParser(private val config: BankPatternConfig) {
             return null
         }
 
+        // The card issuer confirming a bill payment ("payment received towards your credit
+        // card") is not income: it is the user's own money arriving at the card. The bank's
+        // debit alert already records it, so this one is ignored.
+        if (isCardBillReceipt(text)) return null
+
         val hash = sha256(text)
 
         // Special case: "X paid you ₹Y" phrasing (seen from GPay-style
@@ -250,6 +255,27 @@ class TransactionParser(private val config: BankPatternConfig) {
             RegexOption.IGNORE_CASE
         )
         private val WEAK_DEBIT_REGEX = Regex("\\b(paid|payment)\\b", RegexOption.IGNORE_CASE)
+
+        private val CARD_TARGET_REGEX = Regex(
+            "\\b(?:towards|to|on|against)\\s+(?:your\\s+|the\\s+)?(?:[a-z]+\\s+){0,3}?(?:credit\\s*card|sbi\\s*card)",
+            RegexOption.IGNORE_CASE
+        )
+        private val PAYMENT_WORD_REGEX = Regex("\\bpayment\\b", RegexOption.IGNORE_CASE)
+        private val ARRIVED_REGEX = Regex("\\b(?:received|credited)\\b", RegexOption.IGNORE_CASE)
+        // Money coming back to the card is a different thing from a bill payment.
+        private val MONEY_BACK_REGEX = Regex("\\b(?:refund|refunded|reversal|reversed|cashback)\\b", RegexOption.IGNORE_CASE)
+        private val BANK_ACCOUNT_CREDIT_REGEX = Regex(
+            "\\b(?:credited|deposited)\\s+(?:to|in|into)\\s+(?:your\\s+)?(?:[a-z]+\\s+){0,2}?(?:a/c|acct|account)",
+            RegexOption.IGNORE_CASE
+        )
+
+        internal fun isCardBillReceipt(text: String): Boolean =
+            CARD_TARGET_REGEX.containsMatchIn(text) &&
+                PAYMENT_WORD_REGEX.containsMatchIn(text) &&
+                ARRIVED_REGEX.containsMatchIn(text) &&
+                !STRONG_DEBIT_REGEX.containsMatchIn(text) &&
+                !MONEY_BACK_REGEX.containsMatchIn(text) &&
+                !BANK_ACCOUNT_CREDIT_REGEX.containsMatchIn(text)
 
         /**
          * Direction from the FIRST strong keyword in the message.

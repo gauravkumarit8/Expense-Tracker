@@ -743,7 +743,9 @@ private fun DailySpendChart(daily: DoubleArray, total: Double, elapsedDays: Int,
     val barColor = peakColor.copy(alpha = 0.55f)
     val lineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
     val baseColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
-    val maxDay = daily.maxOrNull() ?: 0.0
+    val maxDay = ChartMath.chartScaleMax(daily)
+    val cut = daily.any { it > maxDay }
+    val breakColor = MaterialTheme.colorScheme.surfaceVariant
     val peak = ChartMath.peakIndex(daily)
     val avg = ChartMath.dailyAverage(total, elapsedDays)
 
@@ -755,6 +757,13 @@ private fun DailySpendChart(daily: DoubleArray, total: Double, elapsedDays: Int,
     if (peak >= 0) {
         Text(
             "Highest: day ${peak + 1}, ${formatInrWhole(daily[peak])}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MutedText
+        )
+    }
+    if (cut) {
+        Text(
+            "The tallest bar is cut short so other days stay readable.",
             style = MaterialTheme.typography.bodySmall,
             color = MutedText
         )
@@ -778,6 +787,16 @@ private fun DailySpendChart(daily: DoubleArray, total: Double, elapsedDays: Int,
                     size = androidx.compose.ui.geometry.Size(barW, h),
                     cornerRadius = corner
                 )
+                // A gap near the top says this bar is taller than the chart shows.
+                if (v > maxDay) {
+                    val y = size.height - h + 12.dp.toPx()
+                    drawLine(
+                        color = breakColor,
+                        start = Offset(i * slot, y + 3.dp.toPx()),
+                        end = Offset((i + 1) * slot, y - 3.dp.toPx()),
+                        strokeWidth = 3.dp.toPx()
+                    )
+                }
             }
         }
         drawLine(

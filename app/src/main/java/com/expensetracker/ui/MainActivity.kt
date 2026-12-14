@@ -107,6 +107,10 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.autoexpensetracker.util.FabScroll
 
 private enum class Screen(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
     HOME("Home", Icons.Filled.Home),
@@ -685,7 +689,18 @@ class MainActivity : FragmentActivity() {
                         }
                     )
                 } else {
+                // The add button steps aside while a list scrolls down; each tab starts with it showing.
+                var fabVisible by remember(screen) { mutableStateOf(true) }
+                val fabScroll = remember(screen) {
+                    object : NestedScrollConnection {
+                        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                            fabVisible = FabScroll.visibleAfter(fabVisible, consumed.y, available.y)
+                            return Offset.Zero
+                        }
+                    }
+                }
                 Scaffold(
+                    modifier = Modifier.nestedScroll(fabScroll),
                     topBar = {
                         TopAppBar(
                             title = {
@@ -769,14 +784,20 @@ class MainActivity : FragmentActivity() {
                     },
                     floatingActionButton = {
                         if (!showSettings && !showMonthlyHistory && !showSearch && !isLocked) {
-                            when (screen) {
-                                Screen.HOME, Screen.TRANSACTIONS -> FloatingActionButton(onClick = { showManualEntry = true }) {
-                                    Icon(Icons.Filled.Add, contentDescription = "Add cash transaction")
+                            androidx.compose.animation.AnimatedVisibility(
+                                visible = fabVisible,
+                                enter = androidx.compose.animation.scaleIn(),
+                                exit = androidx.compose.animation.scaleOut()
+                            ) {
+                                when (screen) {
+                                    Screen.HOME, Screen.TRANSACTIONS -> FloatingActionButton(onClick = { showManualEntry = true }) {
+                                        Icon(Icons.Filled.Add, contentDescription = "Add cash transaction")
+                                    }
+                                    Screen.REMINDERS -> FloatingActionButton(onClick = { showAddReminder = true }) {
+                                        Icon(Icons.Filled.Add, contentDescription = "Add reminder")
+                                    }
+                                    else -> {}
                                 }
-                                Screen.REMINDERS -> FloatingActionButton(onClick = { showAddReminder = true }) {
-                                    Icon(Icons.Filled.Add, contentDescription = "Add reminder")
-                                }
-                                else -> {}
                             }
                         }
                     }
