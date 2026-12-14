@@ -71,7 +71,11 @@ import com.autoexpensetracker.billing.BillingManager
 import com.autoexpensetracker.ads.RewardedAdManager
 import com.autoexpensetracker.util.AdGate
 import com.autoexpensetracker.util.RewardLogic
+import com.autoexpensetracker.util.HomeCardKind
+import com.autoexpensetracker.util.HomeCardSettings
+import com.autoexpensetracker.util.HomeCardStore
 import com.autoexpensetracker.util.RewardStore
+import com.autoexpensetracker.util.withHidden
 import com.autoexpensetracker.update.AppUpdateHelper
 import com.autoexpensetracker.review.ReviewHelper
 import com.autoexpensetracker.review.ReviewPromptStore
@@ -380,6 +384,28 @@ class MainActivity : FragmentActivity() {
                 // One rule for the banner, the Search card and the Settings banner. It
                 // includes "at least one transaction": no ads before the app has shown any value.
                 val adsAllowed = AdGate.showAds(isPro, canRequestAds, adFreeToday, allTransactions.size)
+
+                // ---- Home cards the user can hide, the salary they entered, "Sort Other" ----
+                var homeCards by remember { mutableStateOf(HomeCardStore.load(context)) }
+                fun saveHomeCards(next: HomeCardSettings) {
+                    homeCards = next
+                    HomeCardStore.save(context, next)
+                }
+                var salaryEditSeed by remember { mutableStateOf<SalarySeed?>(null) }
+                var showSortOther by remember { mutableStateOf(false) }
+
+                /** Hides a card and offers Undo; it can also be brought back from Settings > Home screen. */
+                fun hideHomeCard(kind: HomeCardKind) {
+                    saveHomeCards(homeCards.withHidden(kind, true))
+                    scope.launch {
+                        val result = snackbarHostState.showSnackbar(
+                            "${kind.label} hidden. You can bring it back in Settings > Home screen.",
+                            actionLabel = "Undo",
+                            duration = SnackbarDuration.Long
+                        )
+                        if (result == SnackbarResult.ActionPerformed) saveHomeCards(homeCards.withHidden(kind, false))
+                    }
+                }
                 // Drives the red badge on the Search top-bar icon.
                 val needsReviewCount = remember(allTransactions) { allTransactions.count { it.needsReview } }
                 var showManualEntry by remember { mutableStateOf(false) }
@@ -780,6 +806,12 @@ class MainActivity : FragmentActivity() {
                             )
                         } else if (showSettings) {
                             SettingsScreen(
+                                homeCards = homeCards,
+                                onHomeCardShown = { kind, shown -> saveHomeCards(homeCards.withHidden(kind, !shown)) },
+                                onEditSalaryManually = {
+                                    val mine = homeCards.salaryOverride
+                                    salaryEditSeed = SalarySeed(mine?.amount, mine?.dateMillis ?: System.currentTimeMillis())
+                                },
                                 notificationAccessGranted = notificationAccessGranted,
                                 onEnableNotificationAccess = { context.startActivity(NotificationAccessHelper.settingsIntent()) },
                                 // Both rows are now hidden entirely for
@@ -861,6 +893,9 @@ class MainActivity : FragmentActivity() {
                                         com.autoexpensetracker.util.PriceChangeStore.clearAll(context)
                                         com.autoexpensetracker.util.RecentSearchStore.clearAll(context)
                                         com.autoexpensetracker.util.CategoryRuleStore.clearAll(context)
+                                        // The salary entered by hand is financial information: wipe it too.
+                                        HomeCardStore.clearAll(context)
+                                        homeCards = HomeCardSettings()
                                         snackbarHostState.showSnackbar("All data deleted")
                                     }
                                 },
@@ -951,7 +986,13 @@ class MainActivity : FragmentActivity() {
                                         transactionsLoaded = transactionsLoaded,
                                         autoCapturedCount = remember(allTransactions.size) { ReviewPromptStore.capturedCount(context) },
                                         accessGranted = notificationAccessGranted
-                                    )
+                                    ),
+                                    homeCards = homeCards,
+                                    onHideCard = { hideHomeCard(it) },
+                                    onEditSalary = { current ->
+                                        salaryEditSeed = SalarySeed(current?.amount, current?.timestampMillis ?: System.currentTimeMillis())
+                                    },
+                                    onSortOther = { showSortOther = true }
                                 )
                                 Screen.TRANSACTIONS -> TransactionsScreen(
                                     transactionDao = transactionDao,
@@ -1031,6 +1072,23 @@ class MainActivity : FragmentActivity() {
                             onDismiss = { showSearchAdPrompt = false }
                         )
                     }
+                    salaryEditSeed?.let { seed ->
+                        SalaryEditDialog(
+                            initialAmount = seed.amount,
+                            initialDateMillis = seed.dateMillis,
+                            hasCustom = homeCards.salaryOverride != null,
+                            onSave = { saveHomeCards(homeCards.copy(salaryOverride = it, salaryHidden = false)); salaryEditSeed = null },
+                            onUseAutomatic = { saveHomeCards(homeCards.copy(salaryOverride = null)); salaryEditSeed = null },
+                            onDismiss = { salaryEditSeed = null }
+                        )
+                    }
+                    if (showSortOther) {
+                        SortOtherDialog(
+                            allTransactions = allTransactions,
+                            transactionDao = transactionDao,
+                            onDismiss = { showSortOther = false }
+                        )
+                    }
                     if (showUpgradeDialog) {
                         UpgradeDialog(
                             products = proProducts,
@@ -1084,3 +1142,6 @@ class MainActivity : FragmentActivity() {
 
 /** A Pro action waiting for the user to choose between watching an ad and upgrading. */
 private class RewardPrompt(val featureName: String, val action: () -> Unit)
+
+/** What the salary dialog opens with: the amount (if any) and the day. */
+private class SalarySeed(val amount: Double?, val dateMillis: Long)
