@@ -14,6 +14,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.TrendingDown
@@ -46,6 +48,10 @@ import com.autoexpensetracker.ui.theme.MutedText
 import com.autoexpensetracker.ui.theme.SemanticGray
 import com.autoexpensetracker.ui.theme.SemanticRed
 import com.autoexpensetracker.util.MonthPace
+import com.autoexpensetracker.util.HomeCardKind
+import com.autoexpensetracker.util.HomeCardSettings
+import com.autoexpensetracker.util.HomeCards
+import com.autoexpensetracker.util.OtherSpend
 import com.autoexpensetracker.util.MonthRange
 import com.autoexpensetracker.util.SalaryDetector
 import com.autoexpensetracker.util.SinceLastSalary
@@ -104,7 +110,11 @@ internal fun DashboardScreen(
     showWeeklyInvite: Boolean,
     onWeeklyInviteAccept: () -> Unit,
     onWeeklyInviteDismiss: () -> Unit,
-    showCaptureOffWarning: Boolean
+    showCaptureOffWarning: Boolean,
+    homeCards: HomeCardSettings,
+    onHideCard: (HomeCardKind) -> Unit,
+    onEditSalary: (SinceLastSalary?) -> Unit,
+    onSortOther: () -> Unit
 ) {
     val monthRange = remember { MonthRange.current() }
     val monthTransactions = remember(allTransactions) {
@@ -154,9 +164,19 @@ internal fun DashboardScreen(
         spendOnDay(startOfDay(comparisonCal))
     }
 
-    val sinceLastSalary = remember(allTransactions) {
-        SalaryDetector.detect(allTransactions)
+    // The salary the user entered by hand wins over the detected one, and makes the card
+    // available even before there is enough history to detect a salary.
+    val sinceLastSalary = remember(allTransactions, homeCards.salaryOverride) {
+        HomeCards.resolveSalary(
+            SalaryDetector.detect(allTransactions),
+            homeCards.salaryOverride,
+            allTransactions,
+            System.currentTimeMillis()
+        )
     }
+    // Recent spending sitting in "Other", and whether it is worth asking the user to sort it.
+    val otherSummary = remember(allTransactions) { OtherSpend.summary(allTransactions, System.currentTimeMillis()) }
+    val canSortOther = remember(allTransactions) { OtherSpend.topMerchants(allTransactions, System.currentTimeMillis(), 1).isNotEmpty() }
 
     val budgets by budgetDao.getAll().collectAsStateWithLifecycle(initialValue = emptyList())
     val spendByCategory = remember(monthTransactions) {
@@ -272,8 +292,18 @@ internal fun DashboardScreen(
                 MonthSummaryHeroCard(spent = spent, received = received, net = net, onClick = onSeeCharts)
             }
 
-            if (monthPaceLines.isNotEmpty()) {
-                item { MonthPaceCard(lines = monthPaceLines) }
+            if (monthPaceLines.isNotEmpty() && !homeCards.paceHidden) {
+                item { MonthPaceCard(lines = monthPaceLines, onDismiss = { onHideCard(HomeCardKind.PACE) }) }
+            }
+
+            if (!homeCards.otherHidden && canSortOther && OtherSpend.shouldNudge(otherSummary)) {
+                item {
+                    OtherNudgeCard(
+                        summary = otherSummary,
+                        onSort = onSortOther,
+                        onDismiss = { onHideCard(HomeCardKind.OTHER) }
+                    )
+                }
             }
 
             item {
@@ -286,9 +316,13 @@ internal fun DashboardScreen(
                 )
             }
 
-            if (sinceLastSalary != null) {
+            if (sinceLastSalary != null && !homeCards.salaryHidden) {
                 item {
-                    SincePaydayCard(sinceLastSalary)
+                    SincePaydayCard(
+                        info = sinceLastSalary,
+                        onEdit = { onEditSalary(sinceLastSalary) },
+                        onDismiss = { onHideCard(HomeCardKind.SALARY) }
+                    )
                 }
             }
 
@@ -448,18 +482,32 @@ private fun TodayStat(label: String, amount: Double, color: Color) {
  * across 2+ months.
  */
 @Composable
-private fun SincePaydayCard(info: SinceLastSalary) {
+private fun SincePaydayCard(info: SinceLastSalary, onEdit: () -> Unit, onDismiss: () -> Unit) {
+    val custom = info.confirmedOccurrences == HomeCards.CUSTOM
     val spentFraction = if (info.amount > 0) (info.spentSince / info.amount).toFloat().coerceIn(0f, 1f) else 0f
     val dateFormat = remember { SimpleDateFormat("d MMM", Locale.getDefault()) }
 
     Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                "Since your last salary credit",
-                style = MaterialTheme.typography.labelLarge,
-                color = MutedText
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+        Column(modifier = Modifier.padding(start = 16.dp, top = 6.dp, end = 4.dp, bottom = 16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    if (custom) "Since your salary" else "Since your last salary credit",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MutedText,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onEdit) {
+                    Icon(Icons.Filled.Edit, contentDescription = "Edit your salary", tint = MutedText)
+                }
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Filled.Close, contentDescription = "Hide the salary card", tint = MutedText)
+                }
+            }
+            Spacer(modifier = Modifier.height(2.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -496,11 +544,19 @@ private fun SincePaydayCard(info: SinceLastSalary) {
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(5f, 5f)
                 )
             }
-            if (info.confirmedOccurrences < 3) {
+            if (custom) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    "You entered this salary. Tap the pencil to change it or go back to automatic.",
+                    style = MaterialTheme.typography.labelSmall, color = MutedText,
+                    modifier = Modifier.padding(end = 12.dp)
+                )
+            } else if (info.confirmedOccurrences < 3) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     "Based on ${info.confirmedOccurrences} months so far — gets more reliable with more history.",
-                    style = MaterialTheme.typography.labelSmall, color = MutedText
+                    style = MaterialTheme.typography.labelSmall, color = MutedText,
+                    modifier = Modifier.padding(end = 12.dp)
                 )
             }
         }

@@ -67,6 +67,9 @@ import com.autoexpensetracker.util.OnboardingStore
 import com.autoexpensetracker.util.BatteryOptimizationHelper
 import com.autoexpensetracker.util.AppLockManager
 import com.autoexpensetracker.util.BiometricAuthHelper
+import com.autoexpensetracker.util.HomeCardKind
+import com.autoexpensetracker.util.HomeCardSettings
+import com.autoexpensetracker.util.isHidden
 import com.autoexpensetracker.util.CategoryRuleStore
 import com.autoexpensetracker.util.DismissedSuggestionsStore
 import com.autoexpensetracker.util.RecurringDetector
@@ -233,6 +236,9 @@ internal fun ImportStatementDialog(
 
 @Composable
 internal fun SettingsScreen(
+    homeCards: HomeCardSettings,
+    onHomeCardShown: (HomeCardKind, Boolean) -> Unit,
+    onEditSalaryManually: () -> Unit,
     notificationAccessGranted: Boolean,
     onEnableNotificationAccess: () -> Unit,
     onBackupRestoreClick: () -> Unit,
@@ -330,6 +336,38 @@ internal fun SettingsScreen(
                 onCheckedChange = onWeeklyDigestToggle
             )
             Spacer(modifier = Modifier.height(20.dp))
+        }
+
+        item {
+            Text("Home screen", style = MaterialTheme.typography.labelLarge, color = MutedText)
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+        for (kind in HomeCardKind.values()) {
+            item(key = "homecard-" + kind.name) {
+                SettingsToggleRow(
+                    icon = Icons.Filled.Home,
+                    title = kind.label,
+                    subtitle = when (kind) {
+                        HomeCardKind.PACE -> "Where this month's spending is heading"
+                        HomeCardKind.SALARY -> "What you have spent since your salary arrived"
+                        HomeCardKind.OTHER -> "A prompt to categorise uncategorised spending"
+                    },
+                    checked = !homeCards.isHidden(kind),
+                    enabled = true,
+                    onCheckedChange = { shown -> onHomeCardShown(kind, shown) }
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+        }
+        item {
+            val custom = homeCards.salaryOverride
+            SettingsRow(
+                icon = Icons.Filled.Edit,
+                title = "Set your salary manually",
+                subtitle = if (custom == null) "Automatic. Tap to enter the amount and date yourself" else "Using ${formatInrWhole(custom.amount)}. Tap to change or go back to automatic",
+                onClick = onEditSalaryManually
+            )
+            Spacer(modifier = Modifier.height(16.dp))
         }
 
         item {

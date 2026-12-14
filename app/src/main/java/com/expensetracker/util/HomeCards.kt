@@ -16,6 +16,25 @@ data class HomeCardSettings(
     val salaryOverride: SalaryOverride? = null
 )
 
+/** The Home cards a user can hide. */
+enum class HomeCardKind(val label: String) {
+    PACE("Month pace"),
+    SALARY("Salary tracker"),
+    OTHER("Sort your Other spending")
+}
+
+fun HomeCardSettings.isHidden(kind: HomeCardKind): Boolean = when (kind) {
+    HomeCardKind.PACE -> paceHidden
+    HomeCardKind.SALARY -> salaryHidden
+    HomeCardKind.OTHER -> otherHidden
+}
+
+fun HomeCardSettings.withHidden(kind: HomeCardKind, hidden: Boolean): HomeCardSettings = when (kind) {
+    HomeCardKind.PACE -> copy(paceHidden = hidden)
+    HomeCardKind.SALARY -> copy(salaryHidden = hidden)
+    HomeCardKind.OTHER -> copy(otherHidden = hidden)
+}
+
 /**
  * Rules for the dismissible Home cards and the editable salary card. Pure Kotlin so they can be
  * tested without Android; HomeCardStore keeps the result on the phone.
