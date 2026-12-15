@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
+import com.autoexpensetracker.backup.BackupCrypto
 import com.autoexpensetracker.backup.BackupPayload
 import com.autoexpensetracker.backup.BackupSerializer
 import com.autoexpensetracker.data.AppDatabase
@@ -107,6 +108,10 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.autoexpensetracker.util.FabScroll
 
 private enum class Screen(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
     HOME("Home", Icons.Filled.Home),
@@ -429,12 +434,21 @@ class MainActivity : FragmentActivity() {
                 androidx.activity.compose.BackHandler(enabled = showMonthlyHistory) { showMonthlyHistory = false }
                 androidx.activity.compose.BackHandler(enabled = showSearch) { showSearch = false }
 
+                // The password lives only in memory. The flag survives if Android recreates the
+                // screen behind the file picker, so a protected export is never written unprotected.
+                var exportPassword by remember { mutableStateOf<String?>(null) }
+                var exportProtected by rememberSaveable { mutableStateOf(false) }
                 val exportLauncher = rememberLauncherForActivityResult(
-                    ActivityResultContracts.CreateDocument("application/json")
+                    ActivityResultContracts.CreateDocument("application/octet-stream")
                 ) { uri ->
                     if (uri == null) return@rememberLauncherForActivityResult
+                    val password = exportPassword
+                    exportPassword = null
                     scope.launch {
                         try {
+                            if (exportProtected && password == null) {
+                                throw IllegalStateException("The password was lost, please export again")
+                            }
                             val payload = BackupPayload(
                                 exportedAtMillis = System.currentTimeMillis(),
                                 transactions = transactionDao.getAllOnce(),
@@ -451,7 +465,9 @@ class MainActivity : FragmentActivity() {
                             withContext(Dispatchers.IO) {
                                 val out = com.autoexpensetracker.util.FileWrite.openForRewrite(context.contentResolver, uri)
                                     ?: throw IllegalStateException("Could not open the destination file")
-                                out.use { it.write(BackupSerializer.toJson(payload).toByteArray()) }
+                                val plain = BackupSerializer.toJson(payload).toByteArray()
+                                val bytes = if (password == null) plain else BackupCrypto.encrypt(plain, password)
+                                out.use { it.write(bytes) }
                             }
                             snackbarHostState.showSnackbar("Backup saved (${payload.transactions.size} transactions)")
                         } catch (e: Exception) {
@@ -517,20 +533,9 @@ class MainActivity : FragmentActivity() {
                     }
                 }
 
-                val importLauncher = rememberLauncherForActivityResult(
-                    ActivityResultContracts.OpenDocument()
-                ) { uri ->
-                    if (uri == null) return@rememberLauncherForActivityResult
-                    scope.launch {
-                        try {
-                            // Read + parse off the main thread, and fully validate
-                            // BEFORE touching any existing data.
-                            val payload = withContext(Dispatchers.IO) {
-                                val text = context.contentResolver.openInputStream(uri)?.use { input ->
-                                    BufferedReader(InputStreamReader(input)).readText()
-                                } ?: throw IllegalStateException("Could not read file")
-                                BackupSerializer.fromJson(text)
-                            }
+                // Shared by plain and password-protected restores. Throws before changing anything
+                // if the backup is from a newer app.
+                val restoreBackup: suspend (BackupPayload) -> Unit = { payload ->
                             // Current backup format is 1; refuse anything newer.
                             if (payload.formatVersion > 1) {
                                 throw IllegalStateException("This backup was made by a newer version of the app")
@@ -561,6 +566,29 @@ class MainActivity : FragmentActivity() {
                             }
 
                             snackbarHostState.showSnackbar("Restored ${payload.transactions.size} transactions")
+                }
+                var lockedBackup by remember { mutableStateOf<ByteArray?>(null) }
+                var lockedBackupError by remember { mutableStateOf<String?>(null) }
+                var unlockingBackup by remember { mutableStateOf(false) }
+
+                val importLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.OpenDocument()
+                ) { uri ->
+                    if (uri == null) return@rememberLauncherForActivityResult
+                    scope.launch {
+                        try {
+                            // Read + parse off the main thread, and fully validate
+                            // BEFORE touching any existing data.
+                            val bytes = withContext(Dispatchers.IO) {
+                                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                                    ?: throw IllegalStateException("Could not read file")
+                            }
+                            if (BackupCrypto.isEncrypted(bytes)) {
+                                lockedBackupError = null
+                                lockedBackup = bytes
+                            } else {
+                                restoreBackup(withContext(Dispatchers.IO) { BackupSerializer.fromJson(String(bytes, Charsets.UTF_8)) })
+                            }
                         } catch (e: Exception) {
                             snackbarHostState.showSnackbar("Restore failed: ${e.message}")
                         }
@@ -685,7 +713,18 @@ class MainActivity : FragmentActivity() {
                         }
                     )
                 } else {
+                // The add button steps aside while a list scrolls down; each tab starts with it showing.
+                var fabVisible by remember(screen) { mutableStateOf(true) }
+                val fabScroll = remember(screen) {
+                    object : NestedScrollConnection {
+                        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                            fabVisible = FabScroll.visibleAfter(fabVisible, consumed.y, available.y)
+                            return Offset.Zero
+                        }
+                    }
+                }
                 Scaffold(
+                    modifier = Modifier.nestedScroll(fabScroll),
                     topBar = {
                         TopAppBar(
                             title = {
@@ -769,14 +808,20 @@ class MainActivity : FragmentActivity() {
                     },
                     floatingActionButton = {
                         if (!showSettings && !showMonthlyHistory && !showSearch && !isLocked) {
-                            when (screen) {
-                                Screen.HOME, Screen.TRANSACTIONS -> FloatingActionButton(onClick = { showManualEntry = true }) {
-                                    Icon(Icons.Filled.Add, contentDescription = "Add cash transaction")
+                            androidx.compose.animation.AnimatedVisibility(
+                                visible = fabVisible,
+                                enter = androidx.compose.animation.scaleIn(),
+                                exit = androidx.compose.animation.scaleOut()
+                            ) {
+                                when (screen) {
+                                    Screen.HOME, Screen.TRANSACTIONS -> FloatingActionButton(onClick = { showManualEntry = true }) {
+                                        Icon(Icons.Filled.Add, contentDescription = "Add cash transaction")
+                                    }
+                                    Screen.REMINDERS -> FloatingActionButton(onClick = { showAddReminder = true }) {
+                                        Icon(Icons.Filled.Add, contentDescription = "Add reminder")
+                                    }
+                                    else -> {}
                                 }
-                                Screen.REMINDERS -> FloatingActionButton(onClick = { showAddReminder = true }) {
-                                    Icon(Icons.Filled.Add, contentDescription = "Add reminder")
-                                }
-                                else -> {}
                             }
                         }
                     }
@@ -1031,14 +1076,43 @@ class MainActivity : FragmentActivity() {
                     if (showBackupDialog) {
                         BackupRestoreDialog(
                             onDismiss = { showBackupDialog = false },
-                            onExport = {
-                                val filename = "expense_tracker_backup_${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())}.json"
+                            onExport = { password ->
+                                exportPassword = password
+                                exportProtected = password != null
+                                val extension = if (password != null) "etbackup" else "json"
+                                val filename = "expense_tracker_backup_${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())}.$extension"
                                 exportLauncher.launch(filename)
                                 showBackupDialog = false
                             },
                             onImport = {
-                                importLauncher.launch(arrayOf("application/json"))
+                                importLauncher.launch(arrayOf("*/*"))
                                 showBackupDialog = false
+                            }
+                        )
+                    }
+                    lockedBackup?.let { bytes ->
+                        RestorePasswordDialog(
+                            error = lockedBackupError,
+                            busy = unlockingBackup,
+                            onDismiss = { lockedBackup = null },
+                            onRestore = { password ->
+                                unlockingBackup = true
+                                scope.launch {
+                                    try {
+                                        val payload = withContext(Dispatchers.Default) {
+                                            BackupSerializer.fromJson(String(BackupCrypto.decrypt(bytes, password), Charsets.UTF_8))
+                                        }
+                                        lockedBackup = null
+                                        restoreBackup(payload)
+                                    } catch (e: java.security.GeneralSecurityException) {
+                                        lockedBackupError = "Wrong password, or the file is damaged"
+                                    } catch (e: Exception) {
+                                        lockedBackup = null
+                                        snackbarHostState.showSnackbar("Restore failed: ${e.message}")
+                                    } finally {
+                                        unlockingBackup = false
+                                    }
+                                }
                             }
                         )
                     }

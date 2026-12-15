@@ -103,6 +103,7 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
+import com.autoexpensetracker.util.Refunds
 
 // ---------- CHARTS SCREEN (custom lightweight bar chart, no external chart lib) ----------
 
@@ -153,8 +154,9 @@ internal fun ChartsScreen(allTransactions: List<Transaction>) {
         ).map { BalanceEntry(it.source, it.amount, it.asOfMillis, it.isManual) }
     }
 
+    val counted = remember(allTransactions) { Refunds.net(allTransactions) }
     val thisMonthSpend = remember(allTransactions, startOfMonth, endOfMonth) {
-        allTransactions.filter { it.direction == Direction.SENT && it.timestampMillis in startOfMonth..endOfMonth }
+        counted.filter { it.direction == Direction.SENT && it.timestampMillis in startOfMonth..endOfMonth }
     }
     val byCategory = remember(thisMonthSpend) {
         thisMonthSpend.groupBy { Category.fromNameOrNull(it.category) ?: Category.OTHER }
@@ -212,7 +214,7 @@ internal fun ChartsScreen(allTransactions: List<Transaction>) {
 
     val total = byCategory.sumOf { it.second }
     val monthReceived = remember(allTransactions, startOfMonth, endOfMonth) {
-        allTransactions
+        counted
             .filter { it.direction == Direction.RECEIVED && it.timestampMillis in startOfMonth..endOfMonth }
             .sumOf { it.amount }
     }
@@ -283,7 +285,7 @@ internal fun ChartsScreen(allTransactions: List<Transaction>) {
             Text("Last 6 months, spent vs received. Tap a month to jump to it.", style = MaterialTheme.typography.bodySmall, color = MutedText)
             Spacer(modifier = Modifier.height(12.dp))
             SpendTrendChart(
-                allTransactions = allTransactions,
+                allTransactions = counted,
                 selectedMonth = selectedMonth,
                 onSelectMonth = { selectedMonth = it }
             )
@@ -743,7 +745,9 @@ private fun DailySpendChart(daily: DoubleArray, total: Double, elapsedDays: Int,
     val barColor = peakColor.copy(alpha = 0.55f)
     val lineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
     val baseColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
-    val maxDay = daily.maxOrNull() ?: 0.0
+    val maxDay = ChartMath.chartScaleMax(daily)
+    val cut = daily.any { it > maxDay }
+    val breakColor = MaterialTheme.colorScheme.surfaceVariant
     val peak = ChartMath.peakIndex(daily)
     val avg = ChartMath.dailyAverage(total, elapsedDays)
 
@@ -755,6 +759,13 @@ private fun DailySpendChart(daily: DoubleArray, total: Double, elapsedDays: Int,
     if (peak >= 0) {
         Text(
             "Highest: day ${peak + 1}, ${formatInrWhole(daily[peak])}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MutedText
+        )
+    }
+    if (cut) {
+        Text(
+            "The tallest bar is cut short so other days stay readable.",
             style = MaterialTheme.typography.bodySmall,
             color = MutedText
         )
@@ -778,6 +789,16 @@ private fun DailySpendChart(daily: DoubleArray, total: Double, elapsedDays: Int,
                     size = androidx.compose.ui.geometry.Size(barW, h),
                     cornerRadius = corner
                 )
+                // A gap near the top says this bar is taller than the chart shows.
+                if (v > maxDay) {
+                    val y = size.height - h + 12.dp.toPx()
+                    drawLine(
+                        color = breakColor,
+                        start = Offset(i * slot, y + 3.dp.toPx()),
+                        end = Offset((i + 1) * slot, y - 3.dp.toPx()),
+                        strokeWidth = 3.dp.toPx()
+                    )
+                }
             }
         }
         drawLine(

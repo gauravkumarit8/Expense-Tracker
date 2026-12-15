@@ -61,6 +61,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import com.autoexpensetracker.util.Refunds
 
 /**
  * Home dashboard — the app's new landing tab (see REQUIREMENTS.md open
@@ -117,8 +118,10 @@ internal fun DashboardScreen(
     onSortOther: () -> Unit
 ) {
     val monthRange = remember { MonthRange.current() }
+    // Totals use this: matched refunds come off what was spent and are not income.
+    val counted = remember(allTransactions) { Refunds.net(allTransactions) }
     val monthTransactions = remember(allTransactions) {
-        allTransactions.filter { monthRange.contains(it.timestampMillis) }
+        counted.filter { monthRange.contains(it.timestampMillis) }
     }
     val spent = remember(monthTransactions) {
         monthTransactions.filter { it.direction == Direction.SENT }.sumOf { it.amount }
@@ -142,7 +145,7 @@ internal fun DashboardScreen(
     }.timeInMillis
     fun totalOnDay(direction: Direction, dayStartMillis: Long): Double {
         val dayEndMillis = dayStartMillis + 24L * 60 * 60 * 1000
-        return allTransactions
+        return counted
             .filter { it.direction == direction && it.timestampMillis in dayStartMillis until dayEndMillis }
             .sumOf { it.amount }
     }
@@ -168,15 +171,15 @@ internal fun DashboardScreen(
     // available even before there is enough history to detect a salary.
     val sinceLastSalary = remember(allTransactions, homeCards.salaryOverride) {
         HomeCards.resolveSalary(
-            SalaryDetector.detect(allTransactions),
+            SalaryDetector.detect(counted),
             homeCards.salaryOverride,
-            allTransactions,
+            counted,
             System.currentTimeMillis()
         )
     }
     // Recent spending sitting in "Other", and whether it is worth asking the user to sort it.
-    val otherSummary = remember(allTransactions) { OtherSpend.summary(allTransactions, System.currentTimeMillis()) }
-    val canSortOther = remember(allTransactions) { OtherSpend.topMerchants(allTransactions, System.currentTimeMillis(), 1).isNotEmpty() }
+    val otherSummary = remember(allTransactions) { OtherSpend.summary(counted, System.currentTimeMillis()) }
+    val canSortOther = remember(allTransactions) { OtherSpend.topMerchants(counted, System.currentTimeMillis(), 1).isNotEmpty() }
 
     val budgets by budgetDao.getAll().collectAsStateWithLifecycle(initialValue = emptyList())
     val spendByCategory = remember(monthTransactions) {
@@ -201,7 +204,7 @@ internal fun DashboardScreen(
         val cal = Calendar.getInstance()
         val prev = (cal.clone() as Calendar).apply { add(Calendar.MONTH, -1) }
         val lastRange = MonthRange(prev.get(Calendar.YEAR), prev.get(Calendar.MONTH))
-        val lastSpent = allTransactions
+        val lastSpent = counted
             .filter { it.direction == Direction.SENT && lastRange.contains(it.timestampMillis) }
             .sumOf { it.amount }
         var limitTotal = 0.0

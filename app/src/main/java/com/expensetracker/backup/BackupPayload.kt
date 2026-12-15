@@ -8,11 +8,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * Full local backup of user data. NOT encrypted — the user chooses the save
- * location via the system file picker (Storage Access Framework), so this
- * relies on the user picking somewhere private. See REQUIREMENTS.md ยง2.10
- * for the full tradeoff discussion and the "encrypt the export file" Open
- * Item.
+ * Full local backup of user data. The user chooses the save location through the
+ * system file picker and may protect the file with a password (see BackupCrypto);
+ * without one it is plain JSON.
  */
 @Serializable
 data class BackupPayload(

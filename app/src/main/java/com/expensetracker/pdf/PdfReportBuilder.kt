@@ -4,6 +4,7 @@ import com.autoexpensetracker.data.Category
 import com.autoexpensetracker.data.Direction
 import com.autoexpensetracker.data.Transaction
 import java.util.Calendar
+import com.autoexpensetracker.util.Refunds
 
 /**
  * Builds the content of a day, month or year report from transactions.
@@ -88,7 +89,9 @@ object PdfReportBuilder {
         var received = 0.0
         var unknown = 0
         var review = 0
-        for (t in txs) {
+        // Totals take matched refunds off the spending; the statement below lists every row.
+        val counted = inPeriod(Refunds.net(transactions), period)
+        for (t in counted) {
             when (t.direction) {
                 Direction.SENT -> spent += t.amount
                 Direction.RECEIVED -> received += t.amount
@@ -121,10 +124,10 @@ object PdfReportBuilder {
 
         if (period is PdfPeriod.Year) {
             blocks.add(Block.Heading("Month by month"))
-            blocks.add(monthTable(txs, period.year, nowMillis, currencyPrefix))
+            blocks.add(monthTable(txs, counted, period.year, nowMillis, currencyPrefix))
         }
 
-        val categoryRows = categoryRows(txs, spent, currencyPrefix)
+        val categoryRows = categoryRows(counted, spent, currencyPrefix)
         if (categoryRows.isNotEmpty()) {
             blocks.add(Block.Heading("Spending by category"))
             blocks.add(
@@ -140,6 +143,9 @@ object PdfReportBuilder {
             )
         }
 
+        if (counted.size < txs.size) {
+            blocks.add(Block.Note("Refunds are taken off the spending they reverse, so the rows below can add up to more than the totals."))
+        }
         blocks.add(Block.Heading("Transactions (oldest first)"))
         val rows = ArrayList<List<String>>()
         for (t in txs) {
@@ -174,7 +180,7 @@ object PdfReportBuilder {
         return blocks
     }
 
-    private fun monthTable(txs: List<Transaction>, year: Int, nowMillis: Long, prefix: String): Block.Table {
+    private fun monthTable(txs: List<Transaction>, counted: List<Transaction>, year: Int, nowMillis: Long, prefix: String): Block.Table {
         val spent = DoubleArray(12)
         val received = DoubleArray(12)
         val counts = IntArray(12)
@@ -183,6 +189,10 @@ object PdfReportBuilder {
             cal.timeInMillis = t.timestampMillis
             val m = cal.get(Calendar.MONTH)
             counts[m]++
+        }
+        for (t in counted) {
+            cal.timeInMillis = t.timestampMillis
+            val m = cal.get(Calendar.MONTH)
             if (t.direction == Direction.SENT) spent[m] += t.amount
             if (t.direction == Direction.RECEIVED) received[m] += t.amount
         }
