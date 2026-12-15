@@ -27,6 +27,7 @@ import com.autoexpensetracker.data.Direction
 import com.autoexpensetracker.ui.MainActivity
 import com.autoexpensetracker.util.MonthRange
 import com.autoexpensetracker.util.formatInr
+import com.autoexpensetracker.util.Refunds
 
 /**
  * Home-screen widget: this month's net spend, sent, and received, in the
@@ -50,7 +51,7 @@ class ExpenseWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val dao = AppDatabase.getInstance(context.applicationContext).transactionDao()
         val monthRange = MonthRange.current()
-        val allTransactions = dao.getAllOnce()
+        val allTransactions = Refunds.net(dao.getAllOnce())
         val monthTransactions = allTransactions.filter { monthRange.contains(it.timestampMillis) }
         val spent = monthTransactions.filter { it.direction == Direction.SENT }.sumOf { it.amount }
         val received = monthTransactions.filter { it.direction == Direction.RECEIVED }.sumOf { it.amount }

@@ -94,6 +94,7 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
+import com.autoexpensetracker.util.Refunds
 
 // ---------- BUDGETS SCREEN ----------
 
@@ -108,7 +109,7 @@ internal fun BudgetsScreen(budgetDao: BudgetDao, allTransactions: List<Transacti
         set(Calendar.DAY_OF_MONTH, 1); set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
     }.timeInMillis
     val spendByCategory = remember(allTransactions) {
-        allTransactions.filter { it.direction == Direction.SENT && it.timestampMillis >= startOfMonth }
+        Refunds.net(allTransactions).filter { it.direction == Direction.SENT && it.timestampMillis >= startOfMonth }
             .groupBy { Category.fromNameOrNull(it.category) ?: Category.OTHER }
             .mapValues { (_, txs) -> txs.sumOf { it.amount } }
     }

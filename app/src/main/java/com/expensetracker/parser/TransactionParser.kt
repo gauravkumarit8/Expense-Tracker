@@ -8,6 +8,7 @@ import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import com.autoexpensetracker.util.Refunds
 
 /**
  * Turns a raw (sender, text, timestamp) tuple into a structured Transaction,
@@ -181,7 +182,8 @@ class TransactionParser(private val config: BankPatternConfig) {
             category = Categorizer.categorize(trimmedCounterparty, text).name,
             balanceAfter = balanceAfter,
             rawTextHash = hash,
-            needsReview = amount == null || direction == Direction.UNKNOWN
+            needsReview = amount == null || direction == Direction.UNKNOWN,
+            tags = if (direction == Direction.RECEIVED && Refunds.looksLikeRefund(text)) Refunds.TAG else null
         )
     }
 

@@ -56,7 +56,7 @@ object BudgetWarningDetector {
             set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }.timeInMillis
 
-        val spentThisMonth = transactionDao.getAllOnce().filter {
+        val spentThisMonth = Refunds.net(transactionDao.getAllOnce()).filter {
             it.direction == Direction.SENT &&
                 it.timestampMillis >= startOfMonth &&
                 it.timestampMillis <= newTransaction.timestampMillis &&

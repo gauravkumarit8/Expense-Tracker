@@ -103,6 +103,7 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
+import com.autoexpensetracker.util.Refunds
 
 // ---------- CHARTS SCREEN (custom lightweight bar chart, no external chart lib) ----------
 
@@ -153,8 +154,9 @@ internal fun ChartsScreen(allTransactions: List<Transaction>) {
         ).map { BalanceEntry(it.source, it.amount, it.asOfMillis, it.isManual) }
     }
 
+    val counted = remember(allTransactions) { Refunds.net(allTransactions) }
     val thisMonthSpend = remember(allTransactions, startOfMonth, endOfMonth) {
-        allTransactions.filter { it.direction == Direction.SENT && it.timestampMillis in startOfMonth..endOfMonth }
+        counted.filter { it.direction == Direction.SENT && it.timestampMillis in startOfMonth..endOfMonth }
     }
     val byCategory = remember(thisMonthSpend) {
         thisMonthSpend.groupBy { Category.fromNameOrNull(it.category) ?: Category.OTHER }
@@ -212,7 +214,7 @@ internal fun ChartsScreen(allTransactions: List<Transaction>) {
 
     val total = byCategory.sumOf { it.second }
     val monthReceived = remember(allTransactions, startOfMonth, endOfMonth) {
-        allTransactions
+        counted
             .filter { it.direction == Direction.RECEIVED && it.timestampMillis in startOfMonth..endOfMonth }
             .sumOf { it.amount }
     }
@@ -283,7 +285,7 @@ internal fun ChartsScreen(allTransactions: List<Transaction>) {
             Text("Last 6 months, spent vs received. Tap a month to jump to it.", style = MaterialTheme.typography.bodySmall, color = MutedText)
             Spacer(modifier = Modifier.height(12.dp))
             SpendTrendChart(
-                allTransactions = allTransactions,
+                allTransactions = counted,
                 selectedMonth = selectedMonth,
                 onSelectMonth = { selectedMonth = it }
             )

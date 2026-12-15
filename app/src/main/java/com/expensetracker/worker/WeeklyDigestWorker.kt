@@ -10,6 +10,7 @@ import com.autoexpensetracker.util.WeeklyDigest
 import com.autoexpensetracker.util.WeeklyDigestNotificationHelper
 import com.autoexpensetracker.util.WeeklyDigestStore
 import com.autoexpensetracker.util.formatInrWhole
+import com.autoexpensetracker.util.Refunds
 
 /**
  * Sends the weekly summary. Re-checks the opt-in flag on every run (a periodic
@@ -28,7 +29,7 @@ class WeeklyDigestWorker(
         val now = System.currentTimeMillis()
         if (!WeeklyDigest.isDue(WeeklyDigestStore.lastSentMillis(ctx), now)) return Result.success()
         return try {
-            val entries = AppDatabase.getInstance(ctx).transactionDao().getAllOnce()
+            val entries = Refunds.net(AppDatabase.getInstance(ctx).transactionDao().getAllOnce())
                 .filter { it.direction == Direction.SENT || it.direction == Direction.RECEIVED }
                 .map {
                     val category = Category.fromNameOrNull(it.category) ?: Category.OTHER

@@ -113,6 +113,7 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
+import com.autoexpensetracker.util.Refunds
 
 private enum class DirectionFilter(val label: String) {
     ALL("All"), SENT("Sent"), RECEIVED("Received"), NEEDS_REVIEW("Needs review")
@@ -164,6 +165,7 @@ internal fun TransactionsScreen(
     var directionFilter by rememberSaveable { mutableStateOf(DirectionFilter.ALL) }
 
     val currentMonth = remember { MonthRange.current() }
+    val counted = remember(allTransactions) { Refunds.net(allTransactions) }
     val monthTransactions = remember(allTransactions, currentMonth) {
         allTransactions.filter { currentMonth.contains(it.timestampMillis) }
             .sortedByDescending { it.timestampMillis }
@@ -195,7 +197,7 @@ internal fun TransactionsScreen(
                     NoTransactionsThisMonthState(monthLabel = currentMonth.label(), onSeeAllMonths = onSeeAllMonths)
                 } else {
                     NetSummaryCard(
-                        transactions = displayedTransactions,
+                        transactions = counted.filter { currentMonth.contains(it.timestampMillis) },
                         directionFilter = directionFilter,
                         onSentClick = ::toggleSent,
                         onReceivedClick = ::toggleReceived
@@ -540,8 +542,9 @@ internal fun MonthlyHistoryScreen(
     val dayTransactions = remember(dayTransactionsUnfiltered, directionFilter) {
         applyDirectionFilter(dayTransactionsUnfiltered)
     }
+    val countedHistory = remember(allTransactions) { Refunds.net(allTransactions) }
     val yearBreakdown = remember(allTransactions, selectedMonth.year) {
-        PeriodBreakdown.forYear(allTransactions, selectedMonth.year)
+        PeriodBreakdown.forYear(countedHistory, selectedMonth.year)
     }
 
     // What the PDF button would export right now: the day, month or year the
@@ -587,7 +590,7 @@ internal fun MonthlyHistoryScreen(
                     }
                 } else {
                     NetSummaryCard(
-                        transactions = dayTransactions,
+                        transactions = applyDirectionFilter(countedHistory.filter { selectedDay.contains(it.timestampMillis) }),
                         directionFilter = directionFilter,
                         onSentClick = ::toggleSent,
                         onReceivedClick = ::toggleReceived
@@ -621,7 +624,7 @@ internal fun MonthlyHistoryScreen(
                     }
                 } else {
                     NetSummaryCard(
-                        transactions = monthTransactions,
+                        transactions = applyDirectionFilter(countedHistory.filter { selectedMonth.contains(it.timestampMillis) }),
                         directionFilter = directionFilter,
                         onSentClick = ::toggleSent,
                         onReceivedClick = ::toggleReceived
