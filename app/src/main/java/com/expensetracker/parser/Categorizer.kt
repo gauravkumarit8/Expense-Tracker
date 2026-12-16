@@ -65,7 +65,7 @@ object Categorizer {
             "hathway", "act fibernet", "tata power", "adani electricity", "bescom", "msedcl", "bses",
             "torrent power", "mahanagar gas", "indane", "bharat gas", "hp gas", "lpg", "cylinder",
             "municipal", "property tax", "maintenance", "rent", "insurance", "policybazaar", "lic",
-            "emi", "loan", "credit card bill", "cred"
+            "emi", "loan", "cred"
         ),
         Category.SHOPPING to listOf(
             "amazon", "flipkart", "myntra", "ajio", "nykaa", "meesho", "croma", "reliance digital",
@@ -112,9 +112,20 @@ object Categorizer {
 
     private const val MAX_WHOLE_WORD_LENGTH = 4
 
+    // Paying a credit card bill moves money to your own card; the purchases on that card are
+    // the spending. Counting both would count it twice, and a Bills budget would absorb it.
+    private val CARD_BILL_TEXT = listOf("credit card bill", "credit card payment", "creditcard bill", "card bill payment", "cc bill")
+    private val CARD_BILLER_NAME = listOf("credit card", "creditcard", "sbi card", "sbicard")
+
+    internal fun isCardBillPayment(merchantLower: String, textLower: String): Boolean =
+        CARD_BILLER_NAME.any { merchantLower.contains(it) } ||
+            CARD_BILL_TEXT.any { merchantLower.contains(it) || textLower.contains(it) }
+
     fun categorize(merchant: String?, rawText: String): Category {
         val merchantLower = merchant?.lowercase().orEmpty()
         val textLower = rawText.lowercase()
+
+        if (isCardBillPayment(merchantLower, textLower)) return Category.TRANSFER
 
         // Check merchant name first — more reliable signal than the full message.
         for ((category, keywords) in rules) {

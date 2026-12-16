@@ -91,6 +91,13 @@ class CategorizerTest {
     check("single word is not a person", cat("Zepto") == GROCERIES && cat("Rahul") == OTHER)
     check("a keyword beats the person rule", cat("Swiggy Kumar") == FOOD)
     check("digits are word chars", cat("1mg") == HEALTH && cat("21mg") == OTHER)
+    check("card bill by biller name", cat("HDFC BANK CREDIT CARD", "Rs 5000 sent via UPI") == TRANSFER)
+    check("card bill sbi card", cat("SBICARD", "") == TRANSFER)
+    check("card bill by text", cat(null, "Rs 5000 debited from A/c XX12 for Credit Card bill payment") == TRANSFER)
+    check("card bill when merchant is cred", cat("CRED", "Rs 5000 paid for credit card bill") == TRANSFER)
+    check("cred alone stays bills", cat("CRED", "Rs 500 paid") == BILLS)
+    check("card spend is not a bill", cat("Swiggy", "ICICI Bank Credit Card XX1234 used for INR 300 at Swiggy") == FOOD)
+    check("card spend at unknown shop", cat("Raju Stores", "Credit Card XX1234 used for INR 300") == SHOPPING)
     checks.assertAll()
     }
 }
