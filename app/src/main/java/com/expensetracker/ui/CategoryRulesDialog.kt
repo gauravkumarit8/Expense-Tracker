@@ -30,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import com.autoexpensetracker.data.Category
 import com.autoexpensetracker.ui.theme.MutedText
 import com.autoexpensetracker.util.CategoryRuleStore
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 /**
  * Every "always use this category for this merchant" rule, with a way to
@@ -43,7 +45,7 @@ internal fun CategoryRulesDialog(onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Category rules") },
+        title = { Text(stringResource(R.string.category_rules)) },
         text = {
             Column {
                 if (rules.isEmpty()) {
@@ -81,6 +83,6 @@ internal fun CategoryRulesDialog(onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } }
     )
 }

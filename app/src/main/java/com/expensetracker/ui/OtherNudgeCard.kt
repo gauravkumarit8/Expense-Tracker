@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import com.autoexpensetracker.ui.theme.MutedText
 import com.autoexpensetracker.util.OtherSummary
 import com.autoexpensetracker.util.formatInrWhole
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 /**
  * Shown when a real share of recent spending is uncategorised. Spending in "Other" tells the
@@ -46,7 +48,7 @@ internal fun OtherNudgeCard(summary: OtherSummary, onSort: () -> Unit, onDismiss
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Sort your \"Other\" spending",
+                    stringResource(R.string.sort_your_other_spending),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
@@ -63,13 +65,13 @@ internal fun OtherNudgeCard(summary: OtherSummary, onSort: () -> Unit, onDismiss
                 modifier = Modifier.padding(end = 12.dp)
             )
             Text(
-                "Pick a category for your biggest merchants once, and the app remembers it.",
+                stringResource(R.string.pick_a_category_for_your),
                 style = MaterialTheme.typography.bodySmall,
                 color = MutedText,
                 modifier = Modifier.padding(top = 4.dp, end = 12.dp)
             )
             Spacer(modifier = Modifier.height(12.dp))
-            Button(onClick = onSort) { Text("Sort now") }
+            Button(onClick = onSort) { Text(stringResource(R.string.sort_now)) }
         }
     }
 }

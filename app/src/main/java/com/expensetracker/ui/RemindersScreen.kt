@@ -96,6 +96,8 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 // ---------- REMINDERS SCREEN ----------
 
@@ -121,9 +123,9 @@ internal fun RemindersScreen(reminderDao: ReminderDao, allTransactions: List<Tra
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Filled.NotificationsActive, contentDescription = null, modifier = Modifier.size(48.dp), tint = SemanticGray)
                 Spacer(modifier = Modifier.height(12.dp))
-                Text("No reminders yet", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.no_reminders_yet), style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text("Tap + to add a bill or subscription reminder.", style = MaterialTheme.typography.bodySmall, color = MutedText)
+                Text(stringResource(R.string.tap_to_add_a_bill), style = MaterialTheme.typography.bodySmall, color = MutedText)
             }
         }
     } else {
@@ -139,7 +141,7 @@ internal fun RemindersScreen(reminderDao: ReminderDao, allTransactions: List<Tra
             }
             if (priceChangeAlerts.isNotEmpty()) {
                 item {
-                    Text("Price changes detected", style = MaterialTheme.typography.titleSmall, color = MutedText)
+                    Text(stringResource(R.string.price_changes_detected), style = MaterialTheme.typography.titleSmall, color = MutedText)
                     Spacer(modifier = Modifier.height(8.dp))
                 }
                 items(priceChangeAlerts, key = { it.merchant + it.newAmount }) { alert ->
@@ -156,7 +158,7 @@ internal fun RemindersScreen(reminderDao: ReminderDao, allTransactions: List<Tra
             }
             if (suggestions.isNotEmpty()) {
                 item {
-                    Text("Suggested (recurring spending detected)", style = MaterialTheme.typography.titleSmall, color = MutedText)
+                    Text(stringResource(R.string.suggested_recurring_spending_detected), style = MaterialTheme.typography.titleSmall, color = MutedText)
                     Spacer(modifier = Modifier.height(8.dp))
                 }
                 items(suggestions) { suggestion ->
@@ -183,7 +185,7 @@ internal fun RemindersScreen(reminderDao: ReminderDao, allTransactions: List<Tra
                 if (reminders.isNotEmpty()) {
                     item {
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("Your reminders", style = MaterialTheme.typography.titleSmall, color = MutedText)
+                        Text(stringResource(R.string.your_reminders), style = MaterialTheme.typography.titleSmall, color = MutedText)
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                 }
@@ -203,7 +205,7 @@ private fun MonthlyRecurringSpendCard(confirmedTotal: Double, detectedTotal: Dou
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                "Monthly recurring spend",
+                stringResource(R.string.monthly_recurring_spend),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
             )
@@ -224,7 +226,7 @@ private fun MonthlyRecurringSpendCard(confirmedTotal: Double, detectedTotal: Dou
             } else {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    "Across all reminders with a known amount",
+                    stringResource(R.string.across_all_reminders_with_a),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
                 )
@@ -256,7 +258,7 @@ private fun PriceChangeRow(alert: PriceChangeAlert, onDismiss: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall, color = MutedText
             )
             Spacer(modifier = Modifier.height(8.dp))
-            TextButton(onClick = onDismiss) { Text("Got it") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.got_it)) }
         }
     }
 }
@@ -272,8 +274,8 @@ private fun SuggestionRow(suggestion: RecurringSuggestion, onAccept: () -> Unit,
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onAccept) { Text("Add reminder") }
-                TextButton(onClick = onDismiss) { Text("Dismiss") }
+                Button(onClick = onAccept) { Text(stringResource(R.string.add_reminder)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
             }
         }
     }
@@ -309,14 +311,14 @@ internal fun AddReminderDialog(onDismiss: () -> Unit, onSave: (Reminder) -> Unit
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add reminder") },
+        title = { Text(stringResource(R.string.add_reminder)) },
         text = {
             Column {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title (e.g. Netflix, Electricity)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.title_eg_netflix_electricity)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(modifier = Modifier.height(12.dp))
                 OutlinedTextField(
                     value = amount, onValueChange = { amount = it.filter { c -> c.isDigit() || c == '.' } },
-                    label = { Text("Amount (optional)") }, singleLine = true,
+                    label = { Text(stringResource(R.string.amount_optional)) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -327,11 +329,11 @@ internal fun AddReminderDialog(onDismiss: () -> Unit, onSave: (Reminder) -> Unit
                         val n = digits.toIntOrNull()
                         dueDay = when { digits.isEmpty() -> ""; n != null && n in 1..31 -> digits; else -> dueDay }
                     },
-                    label = { Text("Due day of month (1-31)") }, singleLine = true,
+                    label = { Text(stringResource(R.string.due_day_of_month_131)) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes (optional)") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(stringResource(R.string.notes_optional)) }, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
@@ -342,8 +344,8 @@ internal fun AddReminderDialog(onDismiss: () -> Unit, onSave: (Reminder) -> Unit
                     onSave(Reminder(title = title.trim(), amount = amount.toDoubleOrNull(), dueDayOfMonth = day, notes = notes.trim().takeIf { it.isNotBlank() }))
                 },
                 enabled = title.isNotBlank() && (dueDay.toIntOrNull()?.let { it in 1..31 } == true)
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }

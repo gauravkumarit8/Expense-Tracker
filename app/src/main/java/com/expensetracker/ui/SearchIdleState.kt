@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.autoexpensetracker.data.Category
 import com.autoexpensetracker.ui.theme.MutedText
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 /**
  * What the Search screen shows before anything is typed or filtered: recent
@@ -68,8 +70,8 @@ internal fun SearchIdleState(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Recent searches", style = MaterialTheme.typography.titleSmall)
-                TextButton(onClick = onClearRecent) { Text("Clear") }
+                Text(stringResource(R.string.recent_searches), style = MaterialTheme.typography.titleSmall)
+                TextButton(onClick = onClearRecent) { Text(stringResource(R.string.clear)) }
             }
             recent.forEach { query ->
                 Surface(
@@ -97,7 +99,7 @@ internal fun SearchIdleState(
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        Text("Quick filters", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.quick_filters), style = MaterialTheme.typography.titleSmall)
         Spacer(modifier = Modifier.height(8.dp))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -113,12 +115,12 @@ internal fun SearchIdleState(
             }
         }
         if (topCategories.isNotEmpty()) {
-            Text("Categories shown are your biggest spends this month.", style = MaterialTheme.typography.bodySmall, color = MutedText)
+            Text(stringResource(R.string.categories_shown_are_your_biggest), style = MaterialTheme.typography.bodySmall, color = MutedText)
         }
 
         Spacer(modifier = Modifier.height(20.dp))
         Text(
-            "You can also type an amount (340, ₹1,500) to find exact matches, or a category name.",
+            stringResource(R.string.you_can_also_type_an),
             style = MaterialTheme.typography.bodySmall,
             color = MutedText
         )

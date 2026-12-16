@@ -62,6 +62,8 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import com.autoexpensetracker.util.Refunds
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 /**
  * Home dashboard — the app's new landing tab (see REQUIREMENTS.md open
@@ -330,10 +332,10 @@ internal fun DashboardScreen(
             }
 
             item {
-                DashboardSection(title = "Budgets to watch", onSeeAll = onSeeBudgets) {
+                DashboardSection(title = stringResource(R.string.budgets_to_watch), onSeeAll = onSeeBudgets) {
                     if (topBudgets.isEmpty()) {
                         EmptySectionCard(
-                            message = "No budgets set yet. Add one to keep spending in check.",
+                            message = stringResource(R.string.no_budgets_set_yet_add),
                             actionLabel = "Set a budget",
                             onAction = onSeeBudgets
                         )
@@ -348,10 +350,10 @@ internal fun DashboardScreen(
             }
 
             item {
-                DashboardSection(title = "Upcoming bills", onSeeAll = onSeeReminders) {
+                DashboardSection(title = stringResource(R.string.upcoming_bills), onSeeAll = onSeeReminders) {
                     if (upcomingReminders.isEmpty()) {
                         EmptySectionCard(
-                            message = "No reminders yet. Add bills or subscriptions so nothing sneaks up on you.",
+                            message = stringResource(R.string.no_reminders_yet_add_bills),
                             actionLabel = "Add a reminder",
                             onAction = onSeeReminders
                         )
@@ -364,10 +366,10 @@ internal fun DashboardScreen(
             }
 
             item {
-                DashboardSection(title = "Recent activity", onSeeAll = onSeeAllTransactions) {
+                DashboardSection(title = stringResource(R.string.recent_activity), onSeeAll = onSeeAllTransactions) {
                     if (recentTransactions.isEmpty()) {
                         EmptySectionCard(
-                            message = "No transactions captured yet. They'll show up here automatically.",
+                            message = stringResource(R.string.no_transactions_captured_yet_theyll),
                             actionLabel = "Add manually",
                             onAction = onAddTransaction
                         )
@@ -413,7 +415,7 @@ private fun TodaySpendCard(
     Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Today", style = MaterialTheme.typography.labelLarge, color = MutedText)
+                Text(stringResource(R.string.today), style = MaterialTheme.typography.labelLarge, color = MutedText)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     SpendComparisonPeriod.entries.forEach { period ->
                         FilterChip(
@@ -432,7 +434,7 @@ private fun TodaySpendCard(
                 todayNet < 0.0 -> SemanticRed
                 else -> MutedText
             }
-            Text("Net", style = MaterialTheme.typography.labelMedium, color = MutedText)
+            Text(stringResource(R.string.net), style = MaterialTheme.typography.labelMedium, color = MutedText)
             Text(
                 "${if (todayNet >= 0) "+" else "−"}${formatInr(kotlin.math.abs(todayNet))}",
                 style = MaterialTheme.typography.headlineSmall,
@@ -443,8 +445,8 @@ private fun TodaySpendCard(
             )
             Spacer(modifier = Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                TodayStat(label = "Sent", amount = todaySpend, color = SemanticRed)
-                TodayStat(label = "Received", amount = todayReceived, color = BrandGreen)
+                TodayStat(label = stringResource(R.string.sent), amount = todaySpend, color = SemanticRed)
+                TodayStat(label = stringResource(R.string.received), amount = todayReceived, color = BrandGreen)
             }
             Spacer(modifier = Modifier.height(8.dp))
             // The comparison chips and this trend line are about SPENDING
@@ -550,7 +552,7 @@ private fun SincePaydayCard(info: SinceLastSalary, onEdit: () -> Unit, onDismiss
             if (custom) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    "You entered this salary. Tap the pencil to change it or go back to automatic.",
+                    stringResource(R.string.you_entered_this_salary_tap),
                     style = MaterialTheme.typography.labelSmall, color = MutedText,
                     modifier = Modifier.padding(end = 12.dp)
                 )
@@ -589,7 +591,7 @@ private fun MonthSummaryHeroCard(spent: Double, received: Double, net: Double, o
                 .padding(20.dp)
         ) {
             Text(
-                "This month's net",
+                stringResource(R.string.this_months_net),
                 style = MaterialTheme.typography.labelLarge,
                 color = onColor.copy(alpha = 0.85f)
             )
@@ -604,8 +606,8 @@ private fun MonthSummaryHeroCard(spent: Double, received: Double, net: Double, o
             )
             Spacer(modifier = Modifier.height(16.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                HeroStat(label = "Sent", amount = spent, onColor = onColor)
-                HeroStat(label = "Received", amount = received, onColor = onColor)
+                HeroStat(label = stringResource(R.string.sent), amount = spent, onColor = onColor)
+                HeroStat(label = stringResource(R.string.received), amount = received, onColor = onColor)
             }
         }
     }
@@ -636,7 +638,7 @@ private fun DashboardSection(title: String, onSeeAll: () -> Unit, content: @Comp
         ) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             TextButton(onClick = onSeeAll) {
-                Text("See all")
+                Text(stringResource(R.string.see_all))
                 Spacer(modifier = Modifier.width(2.dp))
                 Icon(Icons.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
             }

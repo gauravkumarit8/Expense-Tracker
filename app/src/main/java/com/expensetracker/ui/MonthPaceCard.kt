@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.autoexpensetracker.ui.theme.MutedText
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 /**
  * "How is this month going?": the lines come from MonthPace (pure, tested),
@@ -42,7 +44,7 @@ internal fun MonthPaceCard(lines: List<String>, onDismiss: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "This month's pace",
+                    stringResource(R.string.this_months_pace),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)

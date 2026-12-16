@@ -114,6 +114,8 @@ import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
 import com.autoexpensetracker.util.Refunds
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 private enum class DirectionFilter(val label: String) {
     ALL("All"), SENT("Sent"), RECEIVED("Received"), NEEDS_REVIEW("Needs review")
@@ -239,7 +241,7 @@ private fun MonthHeaderRow(monthLabel: String, onSeeAllMonths: () -> Unit) {
     ) {
         Text(monthLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         TextButton(onClick = onSeeAllMonths) {
-            Text("History")
+            Text(stringResource(R.string.history))
             Icon(Icons.Filled.ChevronRight, contentDescription = null, modifier = Modifier.size(18.dp))
         }
     }
@@ -253,7 +255,7 @@ private fun NoTransactionsThisMonthState(monthLabel: String, onSeeAllMonths: () 
             Spacer(modifier = Modifier.height(8.dp))
             Text("No transactions in $monthLabel", style = MaterialTheme.typography.titleSmall)
             Spacer(modifier = Modifier.height(4.dp))
-            TextButton(onClick = onSeeAllMonths) { Text("Browse other months") }
+            TextButton(onClick = onSeeAllMonths) { Text(stringResource(R.string.browse_other_months)) }
         }
     }
 }
@@ -597,7 +599,7 @@ internal fun MonthlyHistoryScreen(
                     )
                     if (dayTransactions.isEmpty()) {
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Text("No transactions match this filter", color = MutedText)
+                            Text(stringResource(R.string.no_transactions_match_this_filter), color = MutedText)
                         }
                     } else {
                         Box(modifier = Modifier.weight(1f)) {
@@ -631,7 +633,7 @@ internal fun MonthlyHistoryScreen(
                     )
                     if (monthTransactions.isEmpty()) {
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Text("No transactions match this filter", color = MutedText)
+                            Text(stringResource(R.string.no_transactions_match_this_filter), color = MutedText)
                         }
                     } else {
                         Box(modifier = Modifier.weight(1f)) {
@@ -903,9 +905,9 @@ private fun DayPickerDialog(initial: DayRange, onDismiss: () -> Unit, onPick: (D
                     // A future day can't have transactions; land on today instead.
                     onPick(if (day.isFuture()) DayRange.today() else day)
                 }
-            }) { Text("OK") }
+            }) { Text(stringResource(R.string.ok)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     ) {
         DatePicker(state = state, showModeToggle = false)
     }
@@ -931,7 +933,7 @@ private fun MonthYearPickerDialog(initial: MonthRange, onDismiss: () -> Unit, on
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Pick a month") },
+        title = { Text(stringResource(R.string.pick_a_month)) },
         text = {
             Column {
                 Row(
@@ -959,7 +961,7 @@ private fun MonthYearPickerDialog(initial: MonthRange, onDismiss: () -> Unit, on
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } }
     )
 }
 
@@ -1060,7 +1062,7 @@ private fun SearchBar(
 ) {
     OutlinedTextField(
         value = query, onValueChange = onQueryChange,
-        placeholder = { Text("Merchant, category, amount", maxLines = 1) },
+        placeholder = { Text(stringResource(R.string.merchant_category_amount), maxLines = 1) },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         trailingIcon = {
             if (query.isNotEmpty()) IconButton(onClick = { onQueryChange("") }) { Icon(Icons.Filled.Close, contentDescription = "Clear search") }
@@ -1080,7 +1082,7 @@ private fun SortMenu(selected: SortOption, onSelect: (SortOption) -> Unit) {
         TextButton(onClick = { expanded = true }) {
             Icon(Icons.Filled.Sort, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Sort")
+            Text(stringResource(R.string.sort))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             SortOption.entries.forEach { option ->
@@ -1115,7 +1117,7 @@ private fun ActiveFiltersRow(
         }
         item {
             AssistChip(
-                onClick = onClearAll, label = { Text("Clear all") },
+                onClick = onClearAll, label = { Text(stringResource(R.string.clear_all)) },
                 leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(16.dp)) }
             )
         }
@@ -1143,17 +1145,17 @@ private fun FilterBottomSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Filters", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                TextButton(onClick = onClearAll) { Text("Clear all") }
+                Text(stringResource(R.string.filters), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                TextButton(onClick = onClearAll) { Text(stringResource(R.string.clear_all)) }
             }
             Spacer(modifier = Modifier.height(12.dp))
 
-            Text("Type", style = MaterialTheme.typography.labelLarge, color = MutedText)
+            Text(stringResource(R.string.type), style = MaterialTheme.typography.labelLarge, color = MutedText)
             Spacer(modifier = Modifier.height(6.dp))
             FlowChipsRow(DirectionFilter.entries, directionFilter, { it.label }, onDirectionChange)
 
             Spacer(modifier = Modifier.height(16.dp))
-            Text("Date", style = MaterialTheme.typography.labelLarge, color = MutedText)
+            Text(stringResource(R.string.date), style = MaterialTheme.typography.labelLarge, color = MutedText)
             Spacer(modifier = Modifier.height(6.dp))
             FlowChipsRow(DateFilter.entries, dateFilter, { it.label }) {
                 if (it == DateFilter.CUSTOM) onPickCustomRange() else onDateChange(it)
@@ -1164,7 +1166,7 @@ private fun FilterBottomSheet(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            Text("Category", style = MaterialTheme.typography.labelLarge, color = MutedText)
+            Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge, color = MutedText)
             Spacer(modifier = Modifier.height(6.dp))
             FlowChipsRow(
                 listOf<Category?>(null) + Category.entries,
@@ -1174,7 +1176,7 @@ private fun FilterBottomSheet(
             )
 
             Spacer(modifier = Modifier.height(20.dp))
-            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Show results") }
+            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.show_results)) }
         }
     }
 }
@@ -1202,7 +1204,7 @@ private fun NeedsReviewBanner(count: Int, onClick: () -> Unit) {
                     if (count == 1) "1 transaction needs review" else "$count transactions need review",
                     fontWeight = FontWeight.Medium
                 )
-                Text("Tap to fix amounts or directions the parser wasn't sure about", style = MaterialTheme.typography.bodySmall, color = SemanticBrown)
+                Text(stringResource(R.string.tap_to_fix_amounts_or), style = MaterialTheme.typography.bodySmall, color = SemanticBrown)
             }
             Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = SemanticOrange)
         }
@@ -1216,15 +1218,15 @@ private fun OnboardingBanner(onEnableClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Warning, contentDescription = null, tint = SemanticOrange)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Notification access needed", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.notification_access_needed), fontWeight = FontWeight.SemiBold)
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                "Expense Tracker reads bank/UPI alerts from your notifications to auto-log transactions. Nothing leaves your device.",
+                stringResource(R.string.expense_tracker_reads_bankupi_alerts),
                 style = MaterialTheme.typography.bodySmall, color = SemanticBrown
             )
             Spacer(modifier = Modifier.height(12.dp))
-            Button(onClick = onEnableClick, colors = ButtonDefaults.buttonColors(containerColor = SemanticOrange)) { Text("Enable in Settings") }
+            Button(onClick = onEnableClick, colors = ButtonDefaults.buttonColors(containerColor = SemanticOrange)) { Text(stringResource(R.string.enable_in_settings)) }
         }
     }
 }
@@ -1235,11 +1237,11 @@ private fun EmptyState(showHint: Boolean) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Filled.AccountBalanceWallet, contentDescription = null, modifier = Modifier.size(48.dp), tint = SemanticGray)
             Spacer(modifier = Modifier.height(12.dp))
-            Text("No transactions yet", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.no_transactions_yet), style = MaterialTheme.typography.titleMedium)
             if (showHint) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    "New bank/UPI alerts will show up here automatically. Tap + to add a cash expense.",
+                    stringResource(R.string.new_bankupi_alerts_will_show),
                     style = MaterialTheme.typography.bodySmall, color = MutedText,
                     modifier = Modifier.padding(horizontal = 32.dp)
                 )
@@ -1254,8 +1256,8 @@ private fun NoResultsState() {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Filled.SearchOff, contentDescription = null, modifier = Modifier.size(40.dp), tint = SemanticGray)
             Spacer(modifier = Modifier.height(8.dp))
-            Text("No matching transactions", style = MaterialTheme.typography.titleSmall)
-            Text("Try a different search or filter.", style = MaterialTheme.typography.bodySmall, color = MutedText)
+            Text(stringResource(R.string.no_matching_transactions), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.try_a_different_search_or), style = MaterialTheme.typography.bodySmall, color = MutedText)
         }
     }
 }
@@ -1343,7 +1345,7 @@ private fun NetSummaryCard(
         fun NetCard(modifier: Modifier) {
             Surface(modifier = modifier, shape = RoundedCornerShape(12.dp), color = netColor.copy(alpha = 0.12f)) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Net", style = MaterialTheme.typography.labelMedium, color = MutedText)
+                    Text(stringResource(R.string.net), style = MaterialTheme.typography.labelMedium, color = MutedText)
                     FitAmountText(
                         full = netFull,
                         compact = netCompact,
@@ -1485,7 +1487,7 @@ private fun DateRangeDialog(initialFrom: Long?, initialTo: Long?, onDismiss: () 
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Pick date range") },
+        title = { Text(stringResource(R.string.pick_date_range)) },
         text = {
             Column {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1506,9 +1508,9 @@ private fun DateRangeDialog(initialFrom: Long?, initialTo: Long?, onDismiss: () 
             TextButton(
                 onClick = { if (from != null && to != null) onApply(minOf(from!!, to!!), maxOf(from!!, to!!)) },
                 enabled = from != null && to != null
-            ) { Text("Apply") }
+            ) { Text(stringResource(R.string.apply)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 
@@ -1545,10 +1547,10 @@ private fun TransactionDetailDialog(
     if (confirmingDelete) {
         AlertDialog(
             onDismissRequest = { confirmingDelete = false },
-            title = { Text("Delete this transaction?") },
-            text = { Text("This cannot be undone.") },
-            confirmButton = { TextButton(onClick = onDelete) { Text("Delete", color = SemanticRed) } },
-            dismissButton = { TextButton(onClick = { confirmingDelete = false }) { Text("Cancel") } }
+            title = { Text(stringResource(R.string.delete_this_transaction)) },
+            text = { Text(stringResource(R.string.this_cannot_be_undone)) },
+            confirmButton = { TextButton(onClick = onDelete) { Text(stringResource(R.string.delete), color = SemanticRed) } },
+            dismissButton = { TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.cancel)) } }
         )
         return
     }
@@ -1573,8 +1575,8 @@ private fun TransactionDetailDialog(
                     }) + " You can undo this in Settings > Category rules."
                 )
             },
-            confirmButton = { TextButton(onClick = { onSaveForMerchant(updated) }) { Text("Yes, all") } },
-            dismissButton = { TextButton(onClick = { onSave(updated) }) { Text("Just this one") } }
+            confirmButton = { TextButton(onClick = { onSaveForMerchant(updated) }) { Text(stringResource(R.string.yes_all)) } },
+            dismissButton = { TextButton(onClick = { onSave(updated) }) { Text(stringResource(R.string.just_this_one)) } }
         )
     }
 
@@ -1589,7 +1591,7 @@ private fun TransactionDetailDialog(
                             Icon(Icons.Filled.PriorityHigh, contentDescription = null, tint = SemanticOrange, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                "The amount or direction couldn't be confidently parsed. Fix it below or save as-is to mark it reviewed.",
+                                stringResource(R.string.the_amount_or_direction_couldnt),
                                 style = MaterialTheme.typography.bodySmall, color = SemanticBrown
                             )
                         }
@@ -1598,13 +1600,13 @@ private fun TransactionDetailDialog(
                 }
                 if (fullyEditable) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = direction == Direction.SENT, onClick = { direction = Direction.SENT }, label = { Text("Sent") })
-                        FilterChip(selected = direction == Direction.RECEIVED, onClick = { direction = Direction.RECEIVED }, label = { Text("Received") })
+                        FilterChip(selected = direction == Direction.SENT, onClick = { direction = Direction.SENT }, label = { Text(stringResource(R.string.sent)) })
+                        FilterChip(selected = direction == Direction.RECEIVED, onClick = { direction = Direction.RECEIVED }, label = { Text(stringResource(R.string.received)) })
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
                         value = amountText, onValueChange = { amountText = it.filter { c -> c.isDigit() || c == '.' } },
-                        label = { Text("Amount") }, singleLine = true,
+                        label = { Text(stringResource(R.string.amount)) }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -1622,12 +1624,12 @@ private fun TransactionDetailDialog(
                 // real name), not a financial fact, unlike amount/direction
                 // which stay locked to what the bank actually reported for
                 // non-manual, non-needsReview transactions. See ยง2.14.
-                OutlinedTextField(value = merchant, onValueChange = { merchant = it }, label = { Text("Merchant / person") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = merchant, onValueChange = { merchant = it }, label = { Text(stringResource(R.string.merchant_person)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(modifier = Modifier.height(12.dp))
                 ExposedDropdownMenuBox(expanded = categoryExpanded, onExpandedChange = { categoryExpanded = it }) {
                     OutlinedTextField(
                         value = "${category.emoji} ${category.label}", onValueChange = {}, readOnly = true,
-                        label = { Text("Category") },
+                        label = { Text(stringResource(R.string.category)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
                         modifier = Modifier.menuAnchor().fillMaxWidth()
                     )
@@ -1638,14 +1640,14 @@ private fun TransactionDetailDialog(
                     }
                 }
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Note") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text(stringResource(R.string.note)) }, modifier = Modifier.fillMaxWidth())
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(value = tags, onValueChange = { tags = it }, label = { Text("Tags (comma separated)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = tags, onValueChange = { tags = it }, label = { Text(stringResource(R.string.tags_comma_separated)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(modifier = Modifier.height(12.dp))
                 TextButton(onClick = { confirmingDelete = true }) {
                     Icon(Icons.Filled.Delete, contentDescription = null, tint = SemanticRed, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Delete transaction", color = SemanticRed)
+                    Text(stringResource(R.string.delete_transaction), color = SemanticRed)
                 }
             }
         },
@@ -1681,7 +1683,7 @@ private fun TransactionDetailDialog(
                 enabled = !fullyEditable || amountText.toDoubleOrNull() != null
             ) { Text(if (transaction.needsReview) "Save & mark reviewed" else "Save") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 
@@ -1698,27 +1700,27 @@ internal fun ManualEntryDialog(onDismiss: () -> Unit, onSave: (Transaction) -> U
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add cash expense") },
+        title = { Text(stringResource(R.string.add_cash_expense)) },
         text = {
             Column {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = direction == Direction.SENT, onClick = { direction = Direction.SENT }, label = { Text("Sent") })
-                    FilterChip(selected = direction == Direction.RECEIVED, onClick = { direction = Direction.RECEIVED }, label = { Text("Received") })
+                    FilterChip(selected = direction == Direction.SENT, onClick = { direction = Direction.SENT }, label = { Text(stringResource(R.string.sent)) })
+                    FilterChip(selected = direction == Direction.RECEIVED, onClick = { direction = Direction.RECEIVED }, label = { Text(stringResource(R.string.received)) })
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 OutlinedTextField(
                     value = amount, onValueChange = { amount = it.filter { c -> c.isDigit() || c == '.' } },
-                    label = { Text("Amount") }, singleLine = true,
+                    label = { Text(stringResource(R.string.amount)) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(value = merchant, onValueChange = { merchant = it }, label = { Text("Merchant / person") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = merchant, onValueChange = { merchant = it }, label = { Text(stringResource(R.string.merchant_person)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(modifier = Modifier.height(12.dp))
                 ExposedDropdownMenuBox(expanded = categoryExpanded, onExpandedChange = { categoryExpanded = it }) {
                     OutlinedTextField(
                         value = "${category.emoji} ${category.label}", onValueChange = {}, readOnly = true,
-                        label = { Text("Category") },
+                        label = { Text(stringResource(R.string.category)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
                         modifier = Modifier.menuAnchor().fillMaxWidth()
                     )
@@ -1729,7 +1731,7 @@ internal fun ManualEntryDialog(onDismiss: () -> Unit, onSave: (Transaction) -> U
                     }
                 }
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Note (optional)") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text(stringResource(R.string.note_optional)) }, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
@@ -1747,8 +1749,8 @@ internal fun ManualEntryDialog(onDismiss: () -> Unit, onSave: (Transaction) -> U
                     )
                 },
                 enabled = amount.toDoubleOrNull() != null
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }

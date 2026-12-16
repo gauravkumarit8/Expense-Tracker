@@ -108,6 +108,8 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 // ---------- BACKUP & RESTORE ----------
 
@@ -121,25 +123,25 @@ internal fun BackupRestoreDialog(onDismiss: () -> Unit, onExport: (password: Str
     if (confirmingImport) {
         AlertDialog(
             onDismissRequest = { confirmingImport = false },
-            title = { Text("Restore from backup?") },
-            text = { Text("This replaces ALL current transactions, reminders, and budgets with the contents of the backup file, including anything this phone has captured since you installed the app. This cannot be undone. To keep what is already here and only add history, use Import transactions (CSV) instead.") },
+            title = { Text(stringResource(R.string.restore_from_backup)) },
+            text = { Text(stringResource(R.string.this_replaces_all_current_transactions)) },
             confirmButton = {
                 TextButton(onClick = { confirmingImport = false; onImport() }) {
-                    Text("Replace everything", color = SemanticRed)
+                    Text(stringResource(R.string.replace_everything), color = SemanticRed)
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmingImport = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { confirmingImport = false }) { Text(stringResource(R.string.cancel)) } }
         )
         return
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Backup & Restore") },
+        title = { Text(stringResource(R.string.backup_restore)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    "Export saves all your data to a file you choose (Drive, local storage, etc). Restore replaces everything with a previously exported file.",
+                    stringResource(R.string.export_saves_all_your_data),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -148,7 +150,7 @@ internal fun BackupRestoreDialog(onDismiss: () -> Unit, onExport: (password: Str
                         Icon(Icons.Filled.Warning, contentDescription = null, tint = SemanticOrange, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            "Without a password, anyone who gets the file can read it. A forgotten password cannot be recovered.",
+                            stringResource(R.string.without_a_password_anyone_who),
                             style = MaterialTheme.typography.bodySmall, color = SemanticBrown
                         )
                     }
@@ -166,7 +168,7 @@ internal fun BackupRestoreDialog(onDismiss: () -> Unit, onExport: (password: Str
             TextButton(onClick = { onExport(password.takeIf { it.isNotEmpty() }) }, enabled = problem == null) {
                 Icon(Icons.Filled.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Export")
+                Text(stringResource(R.string.export))
             }
         },
         dismissButton = {
@@ -174,9 +176,9 @@ internal fun BackupRestoreDialog(onDismiss: () -> Unit, onExport: (password: Str
                 TextButton(onClick = { confirmingImport = true }) {
                     Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Restore")
+                    Text(stringResource(R.string.restore))
                 }
-                TextButton(onClick = onDismiss) { Text("Close") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
             }
         }
     )
@@ -201,7 +203,7 @@ internal fun RestorePasswordDialog(error: String?, busy: Boolean, onDismiss: () 
     var password by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Backup password") },
+        title = { Text(stringResource(R.string.backup_password)) },
         text = {
             Column {
                 PasswordField(password, "Password") { password = it }
@@ -213,7 +215,7 @@ internal fun RestorePasswordDialog(error: String?, busy: Boolean, onDismiss: () 
                 Text(if (busy) "Opening…" else "Restore")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 
@@ -236,7 +238,7 @@ internal fun ImportStatementDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Import transactions") },
+        title = { Text(stringResource(R.string.import_transactions)) },
         text = {
             Column {
                 Text(
@@ -255,8 +257,8 @@ internal fun ImportStatementDialog(
                 OutlinedTextField(
                     value = accountLabel,
                     onValueChange = onAccountLabelChange,
-                    label = { Text("Account name (bank statements only, optional)") },
-                    placeholder = { Text("e.g. HDFC Savings") },
+                    label = { Text(stringResource(R.string.account_name_bank_statements_only)) },
+                    placeholder = { Text(stringResource(R.string.eg_hdfc_savings)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -272,10 +274,10 @@ internal fun ImportStatementDialog(
             TextButton(onClick = onChooseFile) {
                 Icon(Icons.Filled.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Choose file")
+                Text(stringResource(R.string.choose_file))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 
@@ -330,7 +332,7 @@ internal fun SettingsScreen(
 
     LazyColumn(contentPadding = PaddingValues(16.dp)) {
         item {
-            Text("Membership", style = MaterialTheme.typography.labelLarge, color = MutedText)
+            Text(stringResource(R.string.membership), style = MaterialTheme.typography.labelLarge, color = MutedText)
             Spacer(modifier = Modifier.height(8.dp))
         }
         item {
@@ -345,13 +347,13 @@ internal fun SettingsScreen(
         }
 
         item {
-            Text("Appearance", style = MaterialTheme.typography.labelLarge, color = MutedText)
+            Text(stringResource(R.string.appearance), style = MaterialTheme.typography.labelLarge, color = MutedText)
             Spacer(modifier = Modifier.height(8.dp))
         }
         item {
             SettingsRow(
                 icon = Icons.Filled.DarkMode,
-                title = "Theme",
+                title = stringResource(R.string.theme),
                 subtitle = when (themeMode) {
                     ThemeMode.SYSTEM -> "System default"
                     ThemeMode.LIGHT -> "Light"
@@ -365,7 +367,7 @@ internal fun SettingsScreen(
         item {
             SettingsToggleRow(
                 icon = Icons.Filled.NotificationsActive,
-                title = "Daily check-in reminder",
+                title = stringResource(R.string.daily_checkin_reminder),
                 subtitle = if (dailyCheckInEnabled) "A daily nudge to review today's spending" else "Get a daily nudge to review your spending",
                 checked = dailyCheckInEnabled,
                 enabled = true,
@@ -376,7 +378,7 @@ internal fun SettingsScreen(
         item {
             SettingsToggleRow(
                 icon = Icons.Filled.NotificationsActive,
-                title = "Weekly summary",
+                title = stringResource(R.string.weekly_summary),
                 subtitle = if (weeklyDigestEnabled) "A Sunday-evening summary of your week's spending" else "Get one short summary of your spending each week",
                 checked = weeklyDigestEnabled,
                 enabled = true,
@@ -386,7 +388,7 @@ internal fun SettingsScreen(
         }
 
         item {
-            Text("Home screen", style = MaterialTheme.typography.labelLarge, color = MutedText)
+            Text(stringResource(R.string.home_screen), style = MaterialTheme.typography.labelLarge, color = MutedText)
             Spacer(modifier = Modifier.height(8.dp))
         }
         for (kind in HomeCardKind.values()) {
@@ -410,7 +412,7 @@ internal fun SettingsScreen(
             val custom = homeCards.salaryOverride
             SettingsRow(
                 icon = Icons.Filled.Edit,
-                title = "Set your salary manually",
+                title = stringResource(R.string.set_your_salary_manually),
                 subtitle = if (custom == null) "Automatic. Tap to enter the amount and date yourself" else "Using ${formatInrWhole(custom.amount)}. Tap to change or go back to automatic",
                 onClick = onEditSalaryManually
             )
@@ -418,13 +420,13 @@ internal fun SettingsScreen(
         }
 
         item {
-            Text("Security", style = MaterialTheme.typography.labelLarge, color = MutedText)
+            Text(stringResource(R.string.security), style = MaterialTheme.typography.labelLarge, color = MutedText)
             Spacer(modifier = Modifier.height(8.dp))
         }
         item {
             SettingsToggleRow(
                 icon = Icons.Filled.Fingerprint,
-                title = "App lock",
+                title = stringResource(R.string.app_lock),
                 subtitle = if (!canUseAppLock) "Set up a fingerprint, face unlock, or screen lock in your device settings first"
                     else if (appLockEnabled) "Biometric or device PIN required to open the app"
                     else "Require biometric or device PIN to open the app",
@@ -436,7 +438,7 @@ internal fun SettingsScreen(
         }
 
         item {
-            Text("Data & Privacy", style = MaterialTheme.typography.labelLarge, color = MutedText)
+            Text(stringResource(R.string.data_privacy), style = MaterialTheme.typography.labelLarge, color = MutedText)
             Spacer(modifier = Modifier.height(8.dp))
         }
         // Backup & Restore and CSV Export are Pro-only (REQUIREMENTS.md
@@ -452,7 +454,7 @@ internal fun SettingsScreen(
             val ruleCount = remember(showRules) { CategoryRuleStore.getAll(ruleContext).size }
             SettingsRow(
                 icon = Icons.Filled.Rule,
-                title = "Category rules",
+                title = stringResource(R.string.category_rules),
                 subtitle = if (ruleCount == 0) "Merchants that always use a fixed category" else "$ruleCount merchant${if (ruleCount == 1) "" else "s"} always use a fixed category",
                 onClick = { showRules = true }
             )
@@ -463,8 +465,8 @@ internal fun SettingsScreen(
             item {
                 SettingsRow(
                     icon = Icons.Filled.CloudSync,
-                    title = "Backup & Restore",
-                    subtitle = "Export or restore your data as a file",
+                    title = stringResource(R.string.backup_restore),
+                    subtitle = stringResource(R.string.export_or_restore_your_data),
                     onClick = onBackupRestoreClick
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -479,7 +481,7 @@ internal fun SettingsScreen(
             item {
                 SettingsRow(
                     icon = Icons.Filled.TableChart,
-                    title = "Export to CSV",
+                    title = stringResource(R.string.export_to_csv),
                     subtitle = if (isPro) "For opening in Excel, Sheets, etc. — and for moving to a new phone" else rewardHint,
                     onClick = onCsvExportClick
                 )
@@ -488,7 +490,7 @@ internal fun SettingsScreen(
             item {
                 SettingsRow(
                     icon = Icons.Filled.UploadFile,
-                    title = "Import transactions (CSV)",
+                    title = stringResource(R.string.import_transactions_csv),
                     subtitle = if (isPro) "Moving phones? Import a CSV exported from this app, or a bank statement" else rewardHint,
                     onClick = onImportStatementClick
                 )
@@ -498,7 +500,7 @@ internal fun SettingsScreen(
         item {
             SettingsRow(
                 icon = if (notificationAccessGranted) Icons.Filled.NotificationsActive else Icons.Filled.Warning,
-                title = "Notification access",
+                title = stringResource(R.string.notification_access),
                 subtitle = if (notificationAccessGranted) "Granted — bank/UPI alerts are being captured" else "Not granted — tap to enable in Settings",
                 onClick = onEnableNotificationAccess,
                 tint = if (notificationAccessGranted) BrandGreen else SemanticOrange
@@ -508,8 +510,8 @@ internal fun SettingsScreen(
             Spacer(modifier = Modifier.height(8.dp))
             SettingsRow(
                 icon = Icons.Filled.Info,
-                title = "Capture status & help",
-                subtitle = "Bank alerts not showing up? Check here",
+                title = stringResource(R.string.capture_status_help),
+                subtitle = stringResource(R.string.bank_alerts_not_showing_up),
                 onClick = { showCaptureStatus = true }
             )
             // Only shown when the UMP SDK determines this user's region
@@ -520,8 +522,8 @@ internal fun SettingsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 SettingsRow(
                     icon = Icons.Filled.PrivacyTip,
-                    title = "Privacy & Ad Consent",
-                    subtitle = "Review or change your ad personalization choice",
+                    title = stringResource(R.string.privacy_ad_consent),
+                    subtitle = stringResource(R.string.review_or_change_your_ad),
                     onClick = onShowPrivacyOptions
                 )
             }
@@ -530,47 +532,47 @@ internal fun SettingsScreen(
 
         item {
             val context = LocalContext.current
-            Text("Support", style = MaterialTheme.typography.labelLarge, color = MutedText)
+            Text(stringResource(R.string.support), style = MaterialTheme.typography.labelLarge, color = MutedText)
             Spacer(modifier = Modifier.height(8.dp))
             SettingsRow(
                 icon = Icons.Filled.Star,
-                title = "Rate on Google Play",
-                subtitle = "Enjoying the app? A rating helps other people find it",
+                title = stringResource(R.string.rate_on_google_play),
+                subtitle = stringResource(R.string.enjoying_the_app_a_rating),
                 onClick = { AppLinks.rate(context) }
             )
             Spacer(modifier = Modifier.height(8.dp))
             SettingsRow(
                 icon = Icons.Filled.Share,
-                title = "Share with a friend",
-                subtitle = "Send a link to the Play Store listing",
+                title = stringResource(R.string.share_with_a_friend),
+                subtitle = stringResource(R.string.send_a_link_to_the),
                 onClick = { AppLinks.share(context) }
             )
             Spacer(modifier = Modifier.height(8.dp))
             SettingsRow(
                 icon = Icons.Filled.PrivacyTip,
-                title = "Privacy policy",
-                subtitle = "What the app reads, what it stores, and what it never sends",
+                title = stringResource(R.string.privacy_policy),
+                subtitle = stringResource(R.string.what_the_app_reads_what),
                 onClick = { AppLinks.privacyPolicy(context) }
             )
             Spacer(modifier = Modifier.height(8.dp))
             SettingsRow(
                 icon = Icons.Filled.Email,
-                title = "Contact support",
-                subtitle = "Report a problem or suggest something",
+                title = stringResource(R.string.contact_support),
+                subtitle = stringResource(R.string.report_a_problem_or_suggest),
                 onClick = { AppLinks.contactSupport(context) }
             )
             Spacer(modifier = Modifier.height(20.dp))
         }
 
         item {
-            Text("Danger zone", style = MaterialTheme.typography.labelLarge, color = SemanticRed)
+            Text(stringResource(R.string.danger_zone), style = MaterialTheme.typography.labelLarge, color = SemanticRed)
             Spacer(modifier = Modifier.height(8.dp))
         }
         item {
             SettingsRow(
                 icon = Icons.Filled.DeleteForever,
-                title = "Delete all data",
-                subtitle = "Permanently erases all transactions, reminders, and budgets",
+                title = stringResource(R.string.delete_all_data),
+                subtitle = stringResource(R.string.permanently_erases_all_transactions_remi),
                 onClick = { showDeleteConfirm = true },
                 tint = SemanticRed
             )
@@ -578,12 +580,12 @@ internal fun SettingsScreen(
         }
 
         item {
-            Text("About", style = MaterialTheme.typography.labelLarge, color = MutedText)
+            Text(stringResource(R.string.about), style = MaterialTheme.typography.labelLarge, color = MutedText)
             Spacer(modifier = Modifier.height(8.dp))
             Text("Expense Tracker v$versionName", style = MaterialTheme.typography.bodySmall, color = MutedText)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                "Your transactions, budgets, and reminders stay on this device and are never transmitted anywhere. Subscriptions, ads, and app updates use Google's own services.",
+                stringResource(R.string.your_transactions_budgets_and_reminders),
                 style = MaterialTheme.typography.bodySmall, color = MutedText
             )
             if (!isPro && canRequestAds) {
@@ -604,14 +606,14 @@ internal fun SettingsScreen(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete all data?") },
-            text = { Text("This permanently erases every transaction, reminder, and budget on this device. This cannot be undone — consider exporting a backup first.") },
+            title = { Text(stringResource(R.string.delete_all_data_2)) },
+            text = { Text(stringResource(R.string.this_permanently_erases_every_transactio)) },
             confirmButton = {
                 TextButton(onClick = { showDeleteConfirm = false; onDeleteAllData() }) {
-                    Text("Delete everything", color = SemanticRed)
+                    Text(stringResource(R.string.delete_everything), color = SemanticRed)
                 }
             },
-            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 }
@@ -671,7 +673,7 @@ private fun ThemePickerDialog(current: ThemeMode, onDismiss: () -> Unit, onSelec
     )
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Theme") },
+        title = { Text(stringResource(R.string.theme)) },
         text = {
             Column {
                 options.forEach { (mode, label) ->
@@ -686,7 +688,7 @@ private fun ThemePickerDialog(current: ThemeMode, onDismiss: () -> Unit, onSelec
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 
@@ -696,17 +698,17 @@ internal fun LockScreen(onUnlockClick: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(56.dp), tint = SemanticIndigo)
             Spacer(modifier = Modifier.height(16.dp))
-            Text("Expense Tracker is locked", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.expense_tracker_is_locked), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                "Verify it's you to view your transactions",
+                stringResource(R.string.verify_its_you_to_view),
                 style = MaterialTheme.typography.bodySmall, color = MutedText
             )
             Spacer(modifier = Modifier.height(24.dp))
             Button(onClick = onUnlockClick) {
                 Icon(Icons.Filled.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Unlock")
+                Text(stringResource(R.string.unlock))
             }
         }
     }
@@ -718,17 +720,17 @@ internal fun LockScreen(onUnlockClick: () -> Unit) {
 internal fun UpgradeDialog(products: List<ProductDetails>, onDismiss: () -> Unit, onSelectProduct: (ProductDetails) -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Upgrade to Pro") },
+        title = { Text(stringResource(R.string.upgrade_to_pro)) },
         text = {
             Column {
                 Text(
-                    "Support development and unlock ad-free use, backup & restore, unlimited CSV export and import, and PDF reports for any period. No lending upsells, and your transactions stay on your device.",
+                    stringResource(R.string.support_development_and_unlock_adfree),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 if (products.isEmpty()) {
                     Text(
-                        "Subscription options aren't available right now. This may mean the app hasn't been published with Pro products configured yet.",
+                        stringResource(R.string.subscription_options_arent_available_rig),
                         style = MaterialTheme.typography.bodySmall, color = MutedText
                     )
                 } else {
@@ -757,7 +759,7 @@ internal fun UpgradeDialog(products: List<ProductDetails>, onDismiss: () -> Unit
                                 if (isYearly) {
                                     Surface(shape = RoundedCornerShape(6.dp), color = BrandGreen) {
                                         Text(
-                                            "BEST VALUE", color = Color.White, fontWeight = FontWeight.Bold,
+                                            stringResource(R.string.best_value), color = Color.White, fontWeight = FontWeight.Bold,
                                             style = MaterialTheme.typography.labelSmall,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
@@ -777,7 +779,7 @@ internal fun UpgradeDialog(products: List<ProductDetails>, onDismiss: () -> Unit
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Not now") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.not_now)) } }
     )
 }
 
@@ -809,7 +811,7 @@ internal fun ManageSubscriptionDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Manage Subscription") },
+        title = { Text(stringResource(R.string.manage_subscription)) },
         text = {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -827,23 +829,23 @@ internal fun ManageSubscriptionDialog(
                         Text("Switch to $otherLabel — $price")
                     }
                     Text(
-                        "Takes effect immediately; any remaining time on your current plan is credited toward the new one.",
+                        stringResource(R.string.takes_effect_immediately_any_remaining),
                         style = MaterialTheme.typography.labelSmall, color = MutedText,
                         modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
                     )
                 }
 
                 TextButton(onClick = onManageOnPlayStore, modifier = Modifier.fillMaxWidth()) {
-                    Text("Manage or cancel on Google Play")
+                    Text(stringResource(R.string.manage_or_cancel_on_google))
                 }
                 Text(
-                    "Opens Google Play's own subscription screen — the only place cancellation happens, so it's always fully in your control.",
+                    stringResource(R.string.opens_google_plays_own_subscription),
                     style = MaterialTheme.typography.labelSmall, color = MutedText,
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } }
     )
 }
 
@@ -875,7 +877,7 @@ private fun CaptureStatusDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Capture status") },
+        title = { Text(stringResource(R.string.capture_status)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
@@ -921,18 +923,18 @@ private fun CaptureStatusDialog(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "Installed from an APK file rather than Google Play? Android may block notification access. In App info tap the ⋮ menu → Allow restricted settings, then switch notification access on again.",
+                    stringResource(R.string.installed_from_an_apk_file),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                TextButton(onClick = onOpenNotificationAccess) { Text("Open notification access") }
-                TextButton(onClick = { OemSettings.openAppDetails(context) }) { Text("Open app settings (battery)") }
+                TextButton(onClick = onOpenNotificationAccess) { Text(stringResource(R.string.open_notification_access)) }
+                TextButton(onClick = { OemSettings.openAppDetails(context) }) { Text(stringResource(R.string.open_app_settings_battery)) }
                 if (xiaomi) {
-                    TextButton(onClick = { OemSettings.openXiaomiAutostart(context) }) { Text("Open Xiaomi Autostart") }
+                    TextButton(onClick = { OemSettings.openXiaomiAutostart(context) }) { Text(stringResource(R.string.open_xiaomi_autostart)) }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } }
     )
 }
 

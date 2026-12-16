@@ -34,6 +34,8 @@ import com.autoexpensetracker.util.OtherMerchant
 import com.autoexpensetracker.util.OtherSpend
 import com.autoexpensetracker.util.formatInrWhole
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 /**
  * The biggest merchants whose payments are in "Other", each with one tap per category. A choice
@@ -69,10 +71,10 @@ internal fun SortOtherDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Sort your Other spending") },
+        title = { Text(stringResource(R.string.sort_your_other_spending_2)) },
         text = {
             if (merchants.isEmpty()) {
-                Text("Nothing left to sort here. Payments with no merchant name can be edited one by one from the transaction list.")
+                Text(stringResource(R.string.nothing_left_to_sort_here))
             } else {
                 LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
                     items(merchants, key = { it.key }) { m ->
@@ -101,6 +103,6 @@ internal fun SortOtherDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } }
     )
 }

@@ -104,6 +104,8 @@ import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
 import com.autoexpensetracker.util.Refunds
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 // ---------- CHARTS SCREEN (custom lightweight bar chart, no external chart lib) ----------
 
@@ -200,12 +202,12 @@ internal fun ChartsScreen(allTransactions: List<Transaction>) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Filled.BarChart, contentDescription = null, modifier = Modifier.size(48.dp), tint = SemanticGray)
                 Spacer(modifier = Modifier.height(12.dp))
-                Text("No spending this month yet", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.no_spending_this_month_yet), style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(16.dp))
                 OutlinedButton(onClick = { showAddBalanceDialog = true }) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Add an account balance")
+                    Text(stringResource(R.string.add_an_account_balance))
                 }
             }
         }
@@ -246,7 +248,7 @@ internal fun ChartsScreen(allTransactions: List<Transaction>) {
         }
 
         item {
-            Text("Spending by category", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.spending_by_category), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(12.dp))
             if (byCategory.isEmpty()) {
                 Text("No spending in ${selectedMonth.label()}", style = MaterialTheme.typography.bodySmall, color = MutedText)
@@ -267,7 +269,7 @@ internal fun ChartsScreen(allTransactions: List<Transaction>) {
         if (total > 0.0) {
             item {
                 Spacer(modifier = Modifier.height(12.dp))
-                Text("Daily spending", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.daily_spending), style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(4.dp))
                 DailySpendChart(
                     daily = dailySpend,
@@ -281,8 +283,8 @@ internal fun ChartsScreen(allTransactions: List<Transaction>) {
 
         item {
             Spacer(modifier = Modifier.height(4.dp))
-            Text("Spending trend", style = MaterialTheme.typography.titleMedium)
-            Text("Last 6 months, spent vs received. Tap a month to jump to it.", style = MaterialTheme.typography.bodySmall, color = MutedText)
+            Text(stringResource(R.string.spending_trend), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.last_6_months_spent_vs), style = MaterialTheme.typography.bodySmall, color = MutedText)
             Spacer(modifier = Modifier.height(12.dp))
             SpendTrendChart(
                 allTransactions = counted,
@@ -299,8 +301,8 @@ internal fun ChartsScreen(allTransactions: List<Transaction>) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Account balances", style = MaterialTheme.typography.titleMedium)
-                    Text("Latest known balance per account", style = MaterialTheme.typography.bodySmall, color = MutedText)
+                    Text(stringResource(R.string.account_balances), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.latest_known_balance_per_account), style = MaterialTheme.typography.bodySmall, color = MutedText)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { showAddBalanceDialog = true }) {
@@ -323,7 +325,7 @@ internal fun ChartsScreen(allTransactions: List<Transaction>) {
         if (latestBalances.isEmpty()) {
             item {
                 Text(
-                    "No account balances yet — captured messages with a balance will show up here, or add one manually.",
+                    stringResource(R.string.no_account_balances_yet_captured),
                     style = MaterialTheme.typography.bodySmall,
                     color = MutedText
                 )
@@ -394,11 +396,11 @@ private fun BalanceRow(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Remove $shownName?") },
-            text = { Text("This hides it from Account balances. If new messages from this bank arrive later, add it back manually to show it again.") },
+            text = { Text(stringResource(R.string.this_hides_it_from_account)) },
             confirmButton = {
-                TextButton(onClick = { showDeleteConfirm = false; onDelete() }) { Text("Remove") }
+                TextButton(onClick = { showDeleteConfirm = false; onDelete() }) { Text(stringResource(R.string.remove)) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
     if (showHistory) {
@@ -412,7 +414,7 @@ private fun BalanceRow(
                     Text(shownName, fontWeight = FontWeight.Medium)
                     if (isManual) {
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("(manual)", style = MaterialTheme.typography.labelSmall, color = MutedText)
+                        Text(stringResource(R.string.manual), style = MaterialTheme.typography.labelSmall, color = MutedText)
                     }
                 }
                 Text(
@@ -454,7 +456,7 @@ private fun BalanceHistoryDialog(
         text = {
             if (history.size < 2) {
                 Text(
-                    "Not enough history yet to chart — this builds up as more transactions are captured, or each time you manually update this account's balance.",
+                    stringResource(R.string.not_enough_history_yet_to),
                     style = MaterialTheme.typography.bodyMedium
                 )
             } else {
@@ -542,7 +544,7 @@ private fun BalanceHistoryDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } }
     )
 }
 
@@ -565,7 +567,7 @@ private fun AddOrEditBalanceDialog(
                 OutlinedTextField(
                     value = source,
                     onValueChange = { source = it },
-                    label = { Text("Account / bank name") },
+                    label = { Text(stringResource(R.string.account_bank_name)) },
                     singleLine = true,
                     enabled = !isEditing,
                     modifier = Modifier.fillMaxWidth()
@@ -574,7 +576,7 @@ private fun AddOrEditBalanceDialog(
                 OutlinedTextField(
                     value = amount,
                     onValueChange = { amount = it.filter { c -> c.isDigit() || c == '.' } },
-                    label = { Text("Current balance") },
+                    label = { Text(stringResource(R.string.current_balance)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
@@ -590,9 +592,9 @@ private fun AddOrEditBalanceDialog(
                     onSave(src, amt)
                 },
                 enabled = amount.toDoubleOrNull() != null && source.isNotBlank()
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 
@@ -697,7 +699,7 @@ private fun SpendDonut(slices: List<Pair<Category, Double>>, total: Double, trac
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Spent", style = MaterialTheme.typography.labelMedium, color = MutedText)
+            Text(stringResource(R.string.spent), style = MaterialTheme.typography.labelMedium, color = MutedText)
             Text(formatInrWhole(total), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
     }
@@ -765,7 +767,7 @@ private fun DailySpendChart(daily: DoubleArray, total: Double, elapsedDays: Int,
     }
     if (cut) {
         Text(
-            "The tallest bar is cut short so other days stay readable.",
+            stringResource(R.string.the_tallest_bar_is_cut),
             style = MaterialTheme.typography.bodySmall,
             color = MutedText
         )
@@ -867,7 +869,7 @@ private fun SpendTrendChart(
     val maxValue = totals.maxOfOrNull { maxOf(it.spent, it.received) } ?: 0.0
 
     if (maxValue <= 0.0) {
-        Text("Not enough history yet to show a trend.", style = MaterialTheme.typography.bodySmall, color = MutedText)
+        Text(stringResource(R.string.not_enough_history_yet_to_2), style = MaterialTheme.typography.bodySmall, color = MutedText)
         return
     }
 
@@ -939,10 +941,10 @@ private fun SpendTrendChart(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(spentColor))
         Spacer(modifier = Modifier.width(4.dp))
-        Text("Spent", style = MaterialTheme.typography.labelSmall, color = MutedText)
+        Text(stringResource(R.string.spent), style = MaterialTheme.typography.labelSmall, color = MutedText)
         Spacer(modifier = Modifier.width(12.dp))
         Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(receivedColor))
         Spacer(modifier = Modifier.width(4.dp))
-        Text("Received", style = MaterialTheme.typography.labelSmall, color = MutedText)
+        Text(stringResource(R.string.received), style = MaterialTheme.typography.labelSmall, color = MutedText)
     }
 }

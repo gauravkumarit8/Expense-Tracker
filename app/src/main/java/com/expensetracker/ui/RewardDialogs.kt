@@ -4,6 +4,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 /**
  * Offered to a free user who taps a Pro action that has a rewarded-ad
@@ -24,15 +26,15 @@ internal fun RewardedUnlockDialog(
     if (spentThisMonth) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("Free uses used up") },
+            title = { Text(stringResource(R.string.free_uses_used_up)) },
             text = {
                 Text(
                     "You've used all $monthlyLimit free uses of Pro features this month. They come back on the 1st. " +
                         "Upgrade to Pro to use $featureName whenever you like."
                 )
             },
-            confirmButton = { TextButton(onClick = onUpgrade) { Text("Upgrade to Pro") } },
-            dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+            confirmButton = { TextButton(onClick = onUpgrade) { Text(stringResource(R.string.upgrade_to_pro)) } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } }
         )
     } else {
         AlertDialog(
@@ -49,7 +51,7 @@ internal fun RewardedUnlockDialog(
                     Text(if (adReady) "Watch ad" else "Loading ad...")
                 }
             },
-            dismissButton = { TextButton(onClick = onUpgrade) { Text("Upgrade to Pro") } }
+            dismissButton = { TextButton(onClick = onUpgrade) { Text(stringResource(R.string.upgrade_to_pro)) } }
         )
     }
 }
@@ -63,7 +65,7 @@ internal fun RewardedUnlockDialog(
 internal fun SearchAdPromptDialog(adReady: Boolean, onWatchAd: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("No ads for today?") },
+        title = { Text(stringResource(R.string.no_ads_for_today)) },
         text = {
             Text(
                 "You've used Search a lot today. Watch one short ad and the banner and sponsored cards are hidden until tomorrow. " +
@@ -75,6 +77,6 @@ internal fun SearchAdPromptDialog(adReady: Boolean, onWatchAd: () -> Unit, onDis
                 Text(if (adReady) "Watch ad" else "Loading ad...")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Not now") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.not_now)) } }
     )
 }

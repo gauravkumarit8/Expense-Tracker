@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.autoexpensetracker.ui.theme.MutedText
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 /**
  * Shown on Home once the app has captured something, offering the weekly
@@ -34,7 +36,7 @@ internal fun WeeklySummaryInviteCard(onTurnOn: () -> Unit, onNotNow: () -> Unit)
         tonalElevation = 1.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("Get a weekly summary?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.get_a_weekly_summary), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 "Every Sunday evening: how much you spent, where most of it went, and how that compares with the week before. " +
@@ -44,8 +46,8 @@ internal fun WeeklySummaryInviteCard(onTurnOn: () -> Unit, onNotNow: () -> Unit)
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onNotNow) { Text("Not now") }
-                Button(onClick = onTurnOn) { Text("Turn on") }
+                TextButton(onClick = onNotNow) { Text(stringResource(R.string.not_now)) }
+                Button(onClick = onTurnOn) { Text(stringResource(R.string.turn_on)) }
             }
         }
     }
@@ -65,7 +67,7 @@ internal fun CaptureOffCard(onTurnOn: () -> Unit) {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                "Auto-capture is off",
+                stringResource(R.string.autocapture_is_off),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onErrorContainer
@@ -79,7 +81,7 @@ internal fun CaptureOffCard(onTurnOn: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Button(onClick = onTurnOn) { Text("Turn on") }
+                Button(onClick = onTurnOn) { Text(stringResource(R.string.turn_on)) }
             }
         }
     }

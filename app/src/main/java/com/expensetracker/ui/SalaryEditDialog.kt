@@ -30,6 +30,8 @@ import com.autoexpensetracker.util.SalaryOverride
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 /**
  * Lets the user say what they were paid and on which day, for the "Since your salary" card.
@@ -59,11 +61,11 @@ internal fun SalaryEditDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Your salary") },
+        title = { Text(stringResource(R.string.your_salary)) },
         text = {
             Column {
                 Text(
-                    "Say what you were paid and on which day. The card then shows what you have spent since that day.",
+                    stringResource(R.string.say_what_you_were_paid),
                     style = MaterialTheme.typography.bodySmall,
                     color = MutedText
                 )
@@ -71,24 +73,24 @@ internal fun SalaryEditDialog(
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text("Amount (₹)") },
+                    label = { Text(stringResource(R.string.amount_rs)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     isError = amountText.isNotBlank() && amount == null,
-                    supportingText = { if (amountText.isNotBlank() && amount == null) Text("Enter an amount such as 35000") }
+                    supportingText = { if (amountText.isNotBlank() && amount == null) Text(stringResource(R.string.enter_an_amount_such_as)) }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedButton(onClick = { showPicker = true }) { Text("Paid on: ${dateFormat.format(Date(dateMillis))}") }
                 if (!dateOk) {
                     Text(
-                        "Choose a date that is not in the future and within the last 13 months.",
+                        stringResource(R.string.choose_a_date_that_is),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
                 }
                 if (hasCustom) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    TextButton(onClick = onUseAutomatic) { Text("Use automatic detection instead") }
+                    TextButton(onClick = onUseAutomatic) { Text(stringResource(R.string.use_automatic_detection_instead)) }
                 }
             }
         },
@@ -96,9 +98,9 @@ internal fun SalaryEditDialog(
             TextButton(
                 onClick = { if (amount != null && dateOk) onSave(SalaryOverride(amount, dateMillis)) },
                 enabled = amount != null && dateOk
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 
     if (showPicker) {
@@ -109,9 +111,9 @@ internal fun SalaryEditDialog(
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { dateMillis = HomeCards.pickerUtcToLocalNoon(it) }
                     showPicker = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.ok)) }
             },
-            dismissButton = { TextButton(onClick = { showPicker = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.cancel)) } }
         ) { DatePicker(state = pickerState) }
     }
 }

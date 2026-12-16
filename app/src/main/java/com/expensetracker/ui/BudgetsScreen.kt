@@ -95,6 +95,8 @@ import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
 import com.autoexpensetracker.util.Refunds
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 // ---------- BUDGETS SCREEN ----------
 
@@ -116,8 +118,8 @@ internal fun BudgetsScreen(budgetDao: BudgetDao, allTransactions: List<Transacti
 
     LazyColumn(contentPadding = PaddingValues(16.dp)) {
         item {
-            Text("Set a monthly limit per category. Tap any category to edit.", style = MaterialTheme.typography.bodySmall, color = MutedText)
-            Text("Transfers aren't budgeted: they move money rather than spend it.", style = MaterialTheme.typography.bodySmall, color = MutedText)
+            Text(stringResource(R.string.set_a_monthly_limit_per), style = MaterialTheme.typography.bodySmall, color = MutedText)
+            Text(stringResource(R.string.transfers_arent_budgeted_they_move), style = MaterialTheme.typography.bodySmall, color = MutedText)
             Spacer(modifier = Modifier.height(12.dp))
         }
         items(Category.entries.filter { BudgetPolicy.isBudgetable(it) }, key = { it.name }) { cat ->
@@ -201,18 +203,18 @@ private fun EditBudgetDialog(category: Category, currentLimit: Double?, onDismis
         text = {
             OutlinedTextField(
                 value = limitText, onValueChange = { limitText = it.filter { c -> c.isDigit() || c == '.' } },
-                label = { Text("Monthly limit (₹)") }, singleLine = true,
+                label = { Text(stringResource(R.string.monthly_limit_rs)) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth()
             )
         },
         confirmButton = {
-            TextButton(onClick = { limitText.toDoubleOrNull()?.let(onSave) }, enabled = limitText.toDoubleOrNull() != null) { Text("Save") }
+            TextButton(onClick = { limitText.toDoubleOrNull()?.let(onSave) }, enabled = limitText.toDoubleOrNull() != null) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
             Row {
-                if (currentLimit != null) TextButton(onClick = onRemove) { Text("Remove") }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                if (currentLimit != null) TextButton(onClick = onRemove) { Text(stringResource(R.string.remove)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             }
         }
     )

@@ -93,6 +93,8 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 // ---------- FIRST-LAUNCH ONBOARDING / DISCLOSURE FLOW ----------
 //
@@ -129,7 +131,7 @@ internal fun OnboardingScreen(
                     // actual disclosure + permission page — never skips the
                     // disclosure itself, only the "what this app is" intro.
                     if (page != OnboardingPage.PERMISSION) {
-                        TextButton(onClick = { page = OnboardingPage.PERMISSION }) { Text("Skip intro") }
+                        TextButton(onClick = { page = OnboardingPage.PERMISSION }) { Text(stringResource(R.string.skip_intro)) }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -154,7 +156,7 @@ internal fun OnboardingScreen(
                         Button(
                             onClick = { page = pages[pages.indexOf(page) + 1] },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Next") }
+                        ) { Text(stringResource(R.string.next)) }
                     }
                     OnboardingPage.PERMISSION -> {
                         Button(onClick = onEnableNotificationAccess, modifier = Modifier.fillMaxWidth()) {
@@ -162,7 +164,7 @@ internal fun OnboardingScreen(
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         OutlinedButton(onClick = onOpenAppInfo, modifier = Modifier.fillMaxWidth()) {
-                            Text("Also check battery settings")
+                            Text(stringResource(R.string.also_check_battery_settings))
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         TextButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
@@ -194,15 +196,15 @@ private fun OnboardingWelcomePage() {
         modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary
     )
     Spacer(modifier = Modifier.height(24.dp))
-    Text("Track expenses automatically", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    Text(stringResource(R.string.track_expenses_automatically), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     Spacer(modifier = Modifier.height(16.dp))
     Text(
-        "Expense Tracker reads transaction alerts from your banking and UPI apps — things like \"Rs.500 debited...\" or \"You received Rs.1200\" — and logs them for you automatically. No typing every purchase by hand.",
+        stringResource(R.string.expense_tracker_reads_transaction_alerts),
         style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MutedText
     )
     Spacer(modifier = Modifier.height(12.dp))
     Text(
-        "It starts tracking from the moment you set it up. Past transactions aren't read, but you can bring in older history from a bank statement later.",
+        stringResource(R.string.it_starts_tracking_from_the),
         style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MutedText
     )
 }
@@ -214,7 +216,7 @@ private fun OnboardingTransparencyPage() {
         modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary
     )
     Spacer(modifier = Modifier.height(20.dp))
-    Text("What we read — and what we never do", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    Text(stringResource(R.string.what_we_read_and_what), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     Spacer(modifier = Modifier.height(20.dp))
     val points = listOf(
         Icons.Filled.NotificationsActive to "We only read notifications from your banking, UPI, and messaging apps — never chats, social apps, or anything else.",
@@ -255,7 +257,7 @@ private fun OnboardingPermissionPage(notificationAccessGranted: Boolean) {
     )
     Spacer(modifier = Modifier.height(12.dp))
     Text(
-        "You can still add and edit transactions manually if you'd rather not grant this — it just won't auto-capture new ones.",
+        stringResource(R.string.you_can_still_add_and),
         style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MutedText
     )
 }

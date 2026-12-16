@@ -28,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.autoexpensetracker.ui.theme.BrandGreen
 import com.autoexpensetracker.ui.theme.MutedText
+import androidx.compose.ui.res.stringResource
+import com.autoexpensetracker.R
 
 /**
  * What a brand-new user sees on Home until the first transaction arrives.
@@ -79,24 +81,24 @@ internal fun FirstRunCard(
             )
             StepRow(
                 done = false,
-                title = "Make a UPI payment, or wait for a bank alert",
+                title = stringResource(R.string.make_a_upi_payment_or),
                 detail = "It shows up here by itself. Nothing to type."
             )
             StepRow(
                 done = false,
-                title = "Tracking starts from today",
+                title = stringResource(R.string.tracking_starts_from_today),
                 detail = "Past transactions aren't read. You can bring in older history from a bank statement CSV."
             )
 
             if (!notificationAccessGranted) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(onClick = onEnableNotificationAccess, modifier = Modifier.fillMaxWidth()) {
-                    Text("Turn on notification access")
+                    Text(stringResource(R.string.turn_on_notification_access))
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            Text("What you'll see", style = MaterialTheme.typography.labelLarge, color = MutedText)
+            Text(stringResource(R.string.what_youll_see), style = MaterialTheme.typography.labelLarge, color = MutedText)
             Spacer(modifier = Modifier.height(6.dp))
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -105,7 +107,7 @@ internal fun FirstRunCard(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Example, not your data", style = MaterialTheme.typography.labelSmall, color = MutedText)
+                    Text(stringResource(R.string.example_not_your_data), style = MaterialTheme.typography.labelSmall, color = MutedText)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -114,7 +116,7 @@ internal fun FirstRunCard(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Swiggy", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                            Text("Food & Dining", style = MaterialTheme.typography.bodySmall, color = MutedText)
+                            Text(stringResource(R.string.food_dining), style = MaterialTheme.typography.bodySmall, color = MutedText)
                         }
                         Text("-₹340.00", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error)
                     }
@@ -122,18 +124,18 @@ internal fun FirstRunCard(
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                "Each one is sorted by category, shown in charts, and checked against the budgets you set.",
+                stringResource(R.string.each_one_is_sorted_by),
                 style = MaterialTheme.typography.bodySmall,
                 color = MutedText
             )
 
             Spacer(modifier = Modifier.height(16.dp))
             OutlinedButton(onClick = onImportHistory, modifier = Modifier.fillMaxWidth()) {
-                Text("Import older history (bank CSV)")
+                Text(stringResource(R.string.import_older_history_bank_csv))
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = onAddTransaction) { Text("Add one yourself") }
-                TextButton(onClick = onOpenSettings) { Text("Alerts not showing up?") }
+                TextButton(onClick = onAddTransaction) { Text(stringResource(R.string.add_one_yourself)) }
+                TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.alerts_not_showing_up)) }
             }
         }
     }
